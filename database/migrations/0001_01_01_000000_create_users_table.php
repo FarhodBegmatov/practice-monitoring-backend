@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,14 +12,28 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+
+            // Universitetga bog'liqlik (Foreign Key)
+            // nullable() qilamiz, chunki tizim super-admini biron universitetga tegishli bo'lmasligi mumkin
+            $table->foreignId('organization_id')->nullable()->constrained()->onDelete('cascade');
+
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone')->nullable(); // Telefon raqami
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // Foydalanuvchi roli
+            $table->enum('role', ['admin', 'supervisor', 'student'])->default('student');
+
+            // Mobil ilova uchun qurilma ID (Push xabarlar uchun kerak bo'ladi)
+            $table->string('device_id')->nullable();
+
             $table->rememberToken();
             $table->timestamps();
         });
 
+        // Laravel standart jadvallari (parolni tiklash va sessiyalar uchun)
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
