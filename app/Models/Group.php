@@ -34,4 +34,10 @@ class Group extends Model
     {
         return $this->belongsTo(User::class, 'supervisor_id');
     }
+
+    public function students()
+    {
+        // Faqat 'student' rolidagilarni olish uchun filter qo'shish ham mumkin
+        return $this->hasMany(User::class)->where('role', 'student');
+    }
 }
