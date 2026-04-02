@@ -23,6 +23,22 @@ class StoreUserRequest extends FormRequest
             'password' => 'required|string|min:8',
             'role' => 'required|in:supervisor,student',
             'phone' => 'nullable|string|max:20',
+
+            'group_id' => [
+                'nullable',
+                'required_if:role,student',
+                'exists:groups,id',
+                // Xavfsizlik: Guruh aynan shu adminning tashkilotiga tegishli bo'lishi shart
+                function ($attribute, $value, $fail) {
+                    $exists = \DB::table('groups')
+                        ->where('id', $value)
+                        ->where('organization_id', Auth::user()->organization_id)
+                        ->exists();
+                    if (!$exists) {
+                        $fail('Tanlangan guruh sizning tashkilotingizga tegishli emas.');
+                    }
+                },
+            ],
         ];
     }
 }

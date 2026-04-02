@@ -13,22 +13,16 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'phone' => $this->phone,
-            'role' => [
-                'slug' => $this->role,
-                'label' => ucfirst($this->role), // Masalan: "Student"
-            ],
-            'organization' => [
-                'id' => $this->organization_id,
-                'name' => $this->organization->name ?? null,
-            ],
-            // Agar foydalanuvchi talaba bo'lsa, uning guruhi haqida ma'lumot (keyinroq qo'shamiz)
-            'group' => $this->when($this->role === 'student', function () {
-                return $this->group_id ? [
+            'role' => $this->role,
+
+            // Relation orqali guruh ma'lumotlarini chiqaramiz
+            'group' => $this->when($this->role === 'student' && $this->group_id, function () {
+                return [
                     'id' => $this->group_id,
                     'name' => $this->group->name ?? null,
-                ] : null;
+                ];
             }),
+
             'joined_at' => $this->created_at->format('d.m.Y'),
         ];
     }

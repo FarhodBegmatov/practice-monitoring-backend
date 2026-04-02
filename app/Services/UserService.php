@@ -23,6 +23,10 @@ class UserService
         $data['organization_id'] = $orgId;
         $data['password'] = Hash::make($data['password']);
 
+        if ($data['role'] !== 'student') {
+            $data['group_id'] = null;
+        }
+
         return $this->userRepository->create($data);
     }
 
