@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
+use App\Http\Controllers\Api\V1\GroupController; // Yangi controller
 
 /*
 |--------------------------------------------------------------------------
@@ -48,11 +49,16 @@ Route::prefix('v1')->group(function () {
 
         /**
          * --- ADMIN PANELI (ADMIN & SUPERVISOR ONLY) ---
-         * Kelasi haftada bu yerga guruhlar va foydalanuvchilar boshqaruvi qo'shiladi.
+         * Guruhlar va foydalanuvchilar boshqaruvi.
          */
         Route::prefix('admin')->group(function () {
-            // Masalan: Route::apiResource('groups', GroupController::class);
-            // Masalan: Route::apiResource('users', UserController::class);
+
+            // Guruhlar yo'nalishlari
+            Route::get('groups', [GroupController::class, 'index']);      // Guruhlar ro'yxati
+            Route::post('groups', [GroupController::class, 'store']);    // Yangi guruh qo'shish
+
+            // Kelgusida: 
+            // Route::apiResource('users', UserController::class);
         });
 
         /**
@@ -60,7 +66,8 @@ Route::prefix('v1')->group(function () {
          * Talabalar uchun davomat va topshiriqlar API.
          */
         Route::prefix('mobile')->group(function () {
-            // Masalan: Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
+            // Kelgusida: 
+            // Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
         });
 
     });
