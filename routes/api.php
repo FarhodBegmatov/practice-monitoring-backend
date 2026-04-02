@@ -56,6 +56,8 @@ Route::prefix('v1')->group(function () {
             // Guruhlar yo'nalishlari
             Route::get('groups', [GroupController::class, 'index']);      // Guruhlar ro'yxati
             Route::post('groups', [GroupController::class, 'store']);    // Yangi guruh qo'shish
+            Route::put('groups/{id}', [GroupController::class, 'update']); // Guruhni tahrirlash
+            Route::delete('groups/{id}', [GroupController::class, 'destroy']); // Guruhni o'chirish
 
             // Kelgusida: 
             // Route::apiResource('users', UserController::class);

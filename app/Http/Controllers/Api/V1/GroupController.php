@@ -53,4 +53,45 @@ class GroupController extends Controller
             'data' => $group
         ], 201);
     }
+
+    /**
+     * Guruh ma'lumotlarini tahrirlash
+     */
+    public function update(Request $request, $id)
+    {
+        $group = Group::where('organization_id', Auth::user()->organization_id)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'supervisor_id' => 'sometimes|required|exists:users,id',
+            'lat' => 'sometimes|required|numeric',
+            'lng' => 'sometimes|required|numeric',
+            'radius' => 'sometimes|integer'
+        ]);
+
+        $group->update($validated);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Guruh ma’lumotlari yangilandi',
+            'data' => $group
+        ]);
+    }
+
+    /**
+     * Guruhni o'chirish
+     */
+    public function destroy($id)
+    {
+        $group = Group::where('organization_id', Auth::user()->organization_id)
+            ->findOrFail($id);
+
+        $group->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Guruh muvaffaqiyatli o‘chirildi'
+        ]);
+    }
 }
