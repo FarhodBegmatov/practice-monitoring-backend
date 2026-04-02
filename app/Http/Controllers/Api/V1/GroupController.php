@@ -3,95 +3,100 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Group;
-use Illuminate\Http\Request;
+use App\Http\Requests\Api\V1\Group\StoreGroupRequest;
+use App\Http\Requests\Api\V1\Group\UpdateGroupRequest;
+use App\Http\Resources\Api\V1\Group\GroupResource;
+use App\Http\Resources\Api\V1\Group\GroupCollection;
+use App\Services\GroupService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Class GroupController
+ * Clean Code va API Resource qatlami bilan integratsiya qilingan
+ */
 class GroupController extends Controller
 {
     /**
-     * Faqat joriy universitetning guruhlari ro'yxatini qaytaradi
+     * Konstruktor orqali servisni inject qilamiz
      */
-    public function index()
-    {
-        $groups = Group::where('organization_id', Auth::user()->organization_id)
-            ->with('supervisor:id,name') // Supervisor ismini ham qo'shib yuklaymiz
-            ->get();
+    public function __construct(
+        protected GroupService $groupService
+    ) {
+    }
 
+    /**
+     * Tashkilotga tegishli barcha guruhlar (Collection bilan)
+     */
+    public function index(): JsonResponse
+    {
+        $groups = $this->groupService->getOrganizationGroups(
+            Auth::user()->organization_id
+        );
+
+        // GroupCollection meta-ma'lumotlar bilan qaytaradi
         return response()->json([
             'status' => true,
-            'data' => $groups
+            'data' => new GroupCollection($groups)
         ]);
     }
 
     /**
-     * Yangi guruh yaratish
+     * Yangi guruh yaratish (Resource bilan)
      */
-    public function store(Request $request)
+    public function store(StoreGroupRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'supervisor_id' => 'required|exists:users,id',
-            'lat' => 'required|numeric',
-            'lng' => 'required|numeric',
-            'radius' => 'nullable|integer'
-        ]);
-
-        // Guruhni yaratishda avtomatik ravishda login qilgan adminning org_id sini biriktiramiz
-        $group = Group::create([
-            'organization_id' => Auth::user()->organization_id,
-            'name' => $request->name,
-            'supervisor_id' => $request->supervisor_id,
-            'lat' => $request->lat,
-            'lng' => $request->lng,
-            'radius' => $request->radius ?? 100, // Standart 100 metr
-        ]);
+        $group = $this->groupService->createGroup(
+            $request->validated(),
+            Auth::user()->organization_id
+        );
 
         return response()->json([
             'status' => true,
             'message' => 'Guruh muvaffaqiyatli yaratildi',
-            'data' => $group
+            'data' => new GroupResource($group)
         ], 201);
     }
 
     /**
-     * Guruh ma'lumotlarini tahrirlash
+     * Guruh ma'lumotlarini yangilash
      */
-    public function update(Request $request, $id)
+    public function update(UpdateGroupRequest $request, int $id): JsonResponse
     {
-        $group = Group::where('organization_id', Auth::user()->organization_id)
-            ->findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'supervisor_id' => 'sometimes|required|exists:users,id',
-            'lat' => 'sometimes|required|numeric',
-            'lng' => 'sometimes|required|numeric',
-            'radius' => 'sometimes|integer'
-        ]);
-
-        $group->update($validated);
+        $group = $this->groupService->updateGroup(
+            $id,
+            $request->validated(),
+            Auth::user()->organization_id
+        );
 
         return response()->json([
             'status' => true,
-            'message' => 'Guruh ma’lumotlari yangilandi',
-            'data' => $group
+            'message' => 'Guruh ma’lumotlari muvaffaqiyatli yangilandi',
+            'data' => new GroupResource($group)
         ]);
     }
 
     /**
      * Guruhni o'chirish
      */
-    public function destroy($id)
+    public function destroy(int $id): JsonResponse
     {
-        $group = Group::where('organization_id', Auth::user()->organization_id)
-            ->findOrFail($id);
+        try {
+            $this->groupService->deleteGroup(
+                $id,
+                Auth::user()->organization_id
+            );
 
-        $group->delete();
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Guruh muvaffaqiyatli o‘chirildi'
-        ]);
+            return response()->json([
+                'status' => true,
+                'message' => 'Guruh bazadan o‘chirildi'
+            ]);
+        } catch (\Exception $e) {
+            // Servisdan qaytgan xatolarni tutib olish
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], $e->getCode() ?: 400);
+        }
     }
 }

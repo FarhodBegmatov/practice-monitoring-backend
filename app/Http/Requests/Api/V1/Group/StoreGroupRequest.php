@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Requests\Api\V1\Group;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+
+class StoreGroupRequest extends FormRequest
+{
+    /**
+     * Faqat adminlar guruh yarata olishini tekshiramiz
+     */
+    public function authorize(): bool
+    {
+        return Auth::user()->role === 'admin';
+    }
+
+    /**
+     * Guruh yaratish qoidalari
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'supervisor_id' => [
+                'required',
+                'exists:users,id',
+                // Qo'shimcha xavfsizlik: Supervisor ushbu tashkilotga tegishli bo'lishi shart
+                function ($attribute, $value, $fail) {
+                    $exists = \DB::table('users')
+                        ->where('id', $value)
+                        ->where('organization_id', Auth::user()->organization_id)
+                        ->exists();
+                    if (!$exists) {
+                        $fail('Tanlangan mas’ul xodim ushbu tashkilotga tegishli emas.');
+                    }
+                },
+            ],
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
+            'radius' => 'nullable|integer|min:10|max:1000',
+        ];
+    }
+
+    /**
+     * Xatolik xabarlarini o'zbekchalashtirish (ixtiyoriy)
+     */
+    public function messages(): array
+    {
+        return [
+            'supervisor_id.exists' => 'Bunday foydalanuvchi tizimda mavjud emas.',
+            'lat.between' => 'Kenglik (Latitude) xato kiritilgan.',
+            'lng.between' => 'Uzunlik (Longitude) xato kiritilgan.',
+        ];
+    }
+}

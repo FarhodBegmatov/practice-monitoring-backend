@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Resources\Api\V1\Group;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class GroupResource extends JsonResource
+{
+    /**
+     * Model ma'lumotlarini JSON formatiga o'girish
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'organization' => $this->organization->name ?? null, // Faqat nomi
+            'supervisor' => [
+                'id' => $this->supervisor->id ?? null,
+                'name' => $this->supervisor->name ?? 'Tayinlanmagan',
+            ],
+            'location' => [
+                'latitude' => (float) $this->lat,
+                'longitude' => (float) $this->lng,
+                'radius' => (int) $this->radius,
+            ],
+            'created_date' => $this->created_at->format('d.m.Y H:i'),
+        ];
+    }
+}

@@ -4,7 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
-use App\Http\Controllers\Api\V1\GroupController; // Yangi controller
+use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,13 +55,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('admin')->group(function () {
 
             // Guruhlar yo'nalishlari
-            Route::get('groups', [GroupController::class, 'index']);      // Guruhlar ro'yxati
-            Route::post('groups', [GroupController::class, 'store']);    // Yangi guruh qo'shish
-            Route::put('groups/{id}', [GroupController::class, 'update']); // Guruhni tahrirlash
-            Route::delete('groups/{id}', [GroupController::class, 'destroy']); // Guruhni o'chirish
-
-            // Kelgusida: 
-            // Route::apiResource('users', UserController::class);
+            Route::apiResource('groups', GroupController::class);
+            Route::apiResource('users', UserController::class);
         });
 
         /**
