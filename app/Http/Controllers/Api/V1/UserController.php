@@ -11,6 +11,7 @@ use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Exception;
 
 class UserController extends Controller
 {
@@ -19,6 +20,9 @@ class UserController extends Controller
     ) {
     }
 
+    /**
+     * Tashkilot foydalanuvchilari ro'yxati
+     */
     public function index(Request $request): JsonResponse
     {
         $users = $this->userService->getOrganizationUsers(
@@ -28,10 +32,14 @@ class UserController extends Controller
 
         return response()->json([
             'status' => true,
+            'message' => __('messages.success'),
             'data' => new UserCollection($users)
         ]);
     }
 
+    /**
+     * Yangi foydalanuvchi qo'shish
+     */
     public function store(StoreUserRequest $request): JsonResponse
     {
         $user = $this->userService->createUser(
@@ -41,11 +49,14 @@ class UserController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'Foydalanuvchi muvaffaqiyatli qo\'shildi',
+            'message' => __('messages.success'), // "Amal muvaffaqiyatli bajarildi."
             'data' => new UserResource($user)
         ], 201);
     }
 
+    /**
+     * Foydalanuvchi ma'lumotlarini yangilash
+     */
     public function update(UpdateUserRequest $request, int $id): JsonResponse
     {
         $user = $this->userService->updateUser(
@@ -56,20 +67,24 @@ class UserController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'Ma\'lumotlar yangilandi',
+            'message' => __('messages.success'),
             'data' => new UserResource($user)
         ]);
     }
 
+    /**
+     * Foydalanuvchini o'chirish
+     */
     public function destroy(int $id): JsonResponse
     {
         try {
             $this->userService->deleteUser($id, Auth::id(), Auth::user()->organization_id);
+
             return response()->json([
                 'status' => true,
-                'message' => 'Foydalanuvchi o\'chirildi'
+                'message' => __('messages.success')
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage()

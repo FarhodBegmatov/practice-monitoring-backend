@@ -14,10 +14,6 @@ class AttendanceService
 {
     /**
      * Talabani geofencing orqali davomatdan o'tkazish
-     * * @param array $coords ['lat' => float, 'lng' => float]
-     * @param int $studentId
-     * @return Attendance
-     * @throws Exception
      */
     public function checkIn(array $coords, int $studentId): Attendance
     {
@@ -26,7 +22,8 @@ class AttendanceService
         $group = $student->group;
 
         if (!$group) {
-            throw new Exception("Siz hech qanday guruhga biriktirilmagansiz.", 404);
+            // "Siz hech qanday guruhga biriktirilmagansiz."
+            throw new Exception(__('messages.no_group'), 404);
         }
 
         // 2. Bugun uchun allaqachon davomat qilinganligini tekshiramiz
@@ -36,7 +33,8 @@ class AttendanceService
             ->exists();
 
         if ($alreadyExists) {
-            throw new Exception("Bugun uchun allaqachon davomatdan o'tgansiz.", 400);
+            // "Siz bugun uchun allaqachon davomatdan o‘tgansiz."
+            throw new Exception(__('messages.already_checked'), 400);
         }
 
         // 3. Masofani hisoblaymiz (metrlarda)
@@ -47,22 +45,22 @@ class AttendanceService
             $group->lng
         );
 
-        // 4. Radius tekshiruvi (Senior Tip: Radius guruh modelida saqlangan bo'lishi kerak)
-        $allowedRadius = $group->radius ?? 100; // Standart 100 metr
+        // 4. Radius tekshiruvi
+        $allowedRadius = $group->radius ?? 100;
 
         if ($distance > $allowedRadius) {
+            // "Siz guruh hududidan tashqaridasiz. Masofa: :distance metr."
             throw new Exception(
-                sprintf(
-                    "Siz guruh hududidan tashqaridasiz. Masofa: %d metr. Ruxsat etilgan: %d metr.",
-                    round($distance),
-                    $allowedRadius
-                ),
+                __('messages.out_of_range', [
+                    'distance' => round($distance),
+                    'allowed' => $allowedRadius
+                ]),
                 403
             );
         }
 
         // 5. Davomatni saqlaymiz
-        return DB::transaction(function () use ($student, $group, $coords, $distance, $today) {
+        $attendance = DB::transaction(function () use ($student, $group, $coords, $distance, $today) {
             return Attendance::create([
                 'student_id' => $student->id,
                 'group_id' => $group->id,
@@ -74,6 +72,12 @@ class AttendanceService
                 'distance' => (int) $distance,
             ]);
         });
+
+        // 6. Real-time hodisani ishga tushiramiz (Broadcast)
+        // Bu admin panelga xabar yuboradi
+        event(new \App\Events\StudentCheckedIn($attendance));
+
+        return $attendance;
     }
 
     /**
@@ -96,30 +100,19 @@ class AttendanceService
     }
 
     /**
-     * O'qituvchi uchun guruhning bugungi davomat statistikasini olish
+     * O'qituvchi uchun statistika
      */
-    public function getGroupAttendance(int $groupId, string $date)
-    {
-        return Attendance::with('student:id,name')
-            ->where('group_id', $groupId)
-            ->where('date', $date)
-            ->get();
-    }
-
     public function getGroupStatistics(int $groupId, string $date)
     {
-        // 1. Guruhdagi jami talabalar soni
-        $totalStudents = \App\Models\User::where('group_id', $groupId)
+        $totalStudents = User::where('group_id', $groupId)
             ->where('role', 'student')
             ->count();
 
-        // 2. Shu kuni kelgan talabalar soni
-        $presentCount = \App\Models\Attendance::where('group_id', $groupId)
+        $presentCount = Attendance::where('group_id', $groupId)
             ->where('date', $date)
             ->where('status', 'present')
             ->count();
 
-        // 3. Foizni hisoblaymiz
         $attendancePercentage = $totalStudents > 0
             ? round(($presentCount / $totalStudents) * 100, 1)
             : 0;

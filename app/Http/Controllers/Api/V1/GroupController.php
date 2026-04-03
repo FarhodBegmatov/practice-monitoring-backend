@@ -10,10 +10,11 @@ use App\Http\Resources\Api\V1\Group\GroupCollection;
 use App\Services\GroupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Exception;
 
 /**
  * Class GroupController
- * Clean Code va API Resource qatlami bilan integratsiya qilingan
+ * Ko'p tillilik va API Resource qatlami bilan integratsiya qilingan
  */
 class GroupController extends Controller
 {
@@ -26,7 +27,7 @@ class GroupController extends Controller
     }
 
     /**
-     * Tashkilotga tegishli barcha guruhlar (Collection bilan)
+     * Tashkilotga tegishli barcha guruhlar
      */
     public function index(): JsonResponse
     {
@@ -34,15 +35,15 @@ class GroupController extends Controller
             Auth::user()->organization_id
         );
 
-        // GroupCollection meta-ma'lumotlar bilan qaytaradi
         return response()->json([
             'status' => true,
+            'message' => __('messages.success'),
             'data' => new GroupCollection($groups)
         ]);
     }
 
     /**
-     * Yangi guruh yaratish (Resource bilan)
+     * Yangi guruh yaratish
      */
     public function store(StoreGroupRequest $request): JsonResponse
     {
@@ -53,7 +54,7 @@ class GroupController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'Guruh muvaffaqiyatli yaratildi',
+            'message' => __('messages.success'), // "Amal muvaffaqiyatli bajarildi."
             'data' => new GroupResource($group)
         ], 201);
     }
@@ -71,7 +72,7 @@ class GroupController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'Guruh ma’lumotlari muvaffaqiyatli yangilandi',
+            'message' => __('messages.success'),
             'data' => new GroupResource($group)
         ]);
     }
@@ -89,10 +90,9 @@ class GroupController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Guruh bazadan o‘chirildi'
+                'message' => __('messages.success')
             ]);
-        } catch (\Exception $e) {
-            // Servisdan qaytgan xatolarni tutib olish
+        } catch (Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage()

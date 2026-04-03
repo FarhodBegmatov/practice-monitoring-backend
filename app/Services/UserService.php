@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use Exception;
 
 class UserService
 {
@@ -23,7 +24,7 @@ class UserService
         $data['organization_id'] = $orgId;
         $data['password'] = Hash::make($data['password']);
 
-        if ($data['role'] !== 'student') {
+        if (($data['role'] ?? null) !== 'student') {
             $data['group_id'] = null;
         }
 
@@ -33,6 +34,10 @@ class UserService
     public function updateUser(int $id, array $data, int $orgId): User
     {
         $user = $this->userRepository->findByIdAndOrg($id, $orgId);
+
+        if (!$user) {
+            throw new Exception(__('messages.not_found'), 404);
+        }
 
         if (isset($data['password']) && !empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -46,8 +51,13 @@ class UserService
     {
         $user = $this->userRepository->findByIdAndOrg($id, $orgId);
 
+        if (!$user) {
+            throw new Exception(__('messages.not_found'), 404);
+        }
+
         if ($user->id === $currentUserId) {
-            throw new \Exception("O'z profilingizni o'chira olmaysiz", 403);
+            // "Ushbu amalni bajarish uchun ruxsatingiz yo‘q." (yoki maxsus kalit qo'shish mumkin)
+            throw new Exception(__('messages.unauthorized'), 403);
         }
 
         return $this->userRepository->delete($user);

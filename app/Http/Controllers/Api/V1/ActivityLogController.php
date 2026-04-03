@@ -6,15 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\JsonResponse;
 
 class ActivityLogController extends Controller
 {
-    public function store(Request $request)
+    /**
+     * Talabaning kunlik hisobotini (rasm bilan) saqlash
+     */
+    public function store(Request $request): JsonResponse
     {
+        // Validatsiya xatoliklari avtomatik ravishda lang/validation.php orqali tarjima qilinadi
         $request->validate([
             'attendance_id' => 'required|exists:attendances,id',
             'description' => 'required|string|min:10',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB rasm
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Max 2MB
         ]);
 
         $imagePath = null;
@@ -32,7 +37,7 @@ class ActivityLogController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => 'Kunlik hisobot qabul qilindi!',
+            'message' => __('messages.activity_success'), // "Kunlik hisobotingiz muvaffaqiyatli qabul qilindi!"
             'data' => $log
         ], 201);
     }
