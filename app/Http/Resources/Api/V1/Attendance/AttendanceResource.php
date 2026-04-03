@@ -13,12 +13,12 @@ class AttendanceResource extends JsonResource
             'id' => $this->id,
             'student' => $this->student->name ?? 'Noma’lum',
             'status' => $this->status,
-            'distance' => $this->distance . " metr",
+            'distance' => ($this->distance ?? 0) . " metr",
             'date' => $this->date,
-            'time' => $this->created_at->format('H:i'),
+            'time' => $this->created_at ? $this->created_at->format('H:i') : '--:--',
             'coordinates' => [
-                'lat' => (float) $this->lat,
-                'lng' => (float) $this->lng,
+                'lat' => (float) ($this->lat ?? 0),
+                'lng' => (float) ($this->lng ?? 0),
             ]
         ];
     }

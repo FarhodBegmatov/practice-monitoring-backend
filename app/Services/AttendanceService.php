@@ -125,4 +125,41 @@ class AttendanceService
             'date' => $date
         ];
     }
+
+    /**
+     * Guruhning ma'lum bir kundagi davomatini olish (hamma talabalar bilan)
+     */
+    public function getGroupAttendance(int $groupId, string $date)
+    {
+        // 1. Guruhdagi barcha talabalarni olamiz
+        $students = User::where('group_id', $groupId)
+            ->where('role', 'student')
+            ->get();
+
+        // 2. Shu kundagi mavjud davomatlarni olamiz
+        $attendances = Attendance::where('group_id', $groupId)
+            ->where('date', $date)
+            ->get()
+            ->keyBy('student_id');
+
+        // 3. Har bir talaba uchun davomat ob'ektini hosil qilamiz (agar yo'q bo'lsa 'absent')
+        return $students->map(function ($student) use ($attendances, $date) {
+            if ($attendances->has($student->id)) {
+                return $attendances->get($student->id);
+            }
+
+            // Mavjud bo'lmasa, vaqtinchalik 'absent' modelini qaytaramiz (bazaga saqlanmaydi)
+            $attendance = new Attendance([
+                'student_id' => $student->id,
+                'group_id' => $student->group_id,
+                'date' => $date,
+                'status' => 'absent',
+            ]);
+
+            // Student relationni yuklab qo'yamiz (Resource uchun kerak)
+            $attendance->setRelation('student', $student);
+
+            return $attendance;
+        });
+    }
 }
