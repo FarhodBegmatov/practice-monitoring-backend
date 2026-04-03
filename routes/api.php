@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\ActivityLogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,7 @@ Route::prefix('v1')->group(function () {
             Route::prefix('attendance')->group(function () {
                 // Guruh hisoboti: GET /api/v1/admin/attendance/group/1
                 Route::get('group/{groupId}', [AttendanceController::class, 'groupReport']);
+                Route::get('group/{groupId}/stats', [AttendanceController::class, 'statistics']);
             });
         });
 
@@ -62,6 +64,8 @@ Route::prefix('v1')->group(function () {
             // Talaba davomati: POST /api/v1/mobile/attendance/check-in
             // Agar controllerda metod nomi 'store' bo'lsa, 'checkIn'ni 'store'ga almashtiring
             Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
+
+            Route::post('activity-log', [ActivityLogController::class, 'store']);
 
             // Kelgusida talaba o'z tarixini ko'rishi uchun
             // Route::get('attendance/my-history', [AttendanceController::class, 'myHistory']);

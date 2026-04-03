@@ -82,4 +82,20 @@ class AttendanceController extends Controller
             'data' => AttendanceResource::collection($attendances)
         ]);
     }
+
+    public function statistics(Request $request, int $groupId): JsonResponse
+    {
+        // Faqat admin va supervisorlar ko'ra oladi
+        if (!in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+            return response()->json(['message' => 'Ruxsat berilmagan'], 403);
+        }
+
+        $date = $request->query('date', now()->toDateString());
+        $stats = $this->attendanceService->getGroupStatistics($groupId, $date);
+
+        return response()->json([
+            'status' => true,
+            'data' => $stats
+        ]);
+    }
 }

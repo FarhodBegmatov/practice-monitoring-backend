@@ -105,4 +105,31 @@ class AttendanceService
             ->where('date', $date)
             ->get();
     }
+
+    public function getGroupStatistics(int $groupId, string $date)
+    {
+        // 1. Guruhdagi jami talabalar soni
+        $totalStudents = \App\Models\User::where('group_id', $groupId)
+            ->where('role', 'student')
+            ->count();
+
+        // 2. Shu kuni kelgan talabalar soni
+        $presentCount = \App\Models\Attendance::where('group_id', $groupId)
+            ->where('date', $date)
+            ->where('status', 'present')
+            ->count();
+
+        // 3. Foizni hisoblaymiz
+        $attendancePercentage = $totalStudents > 0
+            ? round(($presentCount / $totalStudents) * 100, 1)
+            : 0;
+
+        return [
+            'total_students' => $totalStudents,
+            'present_count' => $presentCount,
+            'absent_count' => $totalStudents - $presentCount,
+            'percentage' => $attendancePercentage . '%',
+            'date' => $date
+        ];
+    }
 }
