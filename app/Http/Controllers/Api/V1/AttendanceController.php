@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Exception;
 
 /**
- * Class AttendanceController
- * Talabalar davomati va o'qituvchi nazorati uchun API
+ * @group Davomat boshqaruvi (Attendance)
+ *
+ * Talabalar davomati, guruh hisobotlari va statistika bilan ishlash uchun API.
  */
 class AttendanceController extends Controller
 {
@@ -23,8 +24,20 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Talaba uchun: "Men keldim" tugmasi (Auto Geofencing)
-     * Ruxsat: faqat 'student' (Middleware orqali)
+     * Talaba davomati (Check-in)
+     *
+     * Bu yerda endpoint haqida batafsil ma'lumot yoziladi.
+     * Scribe birinchi qatorni (Talaba davomati) sarlavha deb oladi.
+     * * @authenticated
+     * @subgroup Talaba amallari
+     * 
+     * * @bodyParam lat float required Talabaning joriy kenglik koordinatasi. Example: 41.3111
+     * * @bodyParam lng float required Talabaning joriy uzunlik koordinatasi. Example: 69.2797
+     * * @response 201 {
+     * "status": true,
+     * "message": "Davomat muvaffaqiyatli qayd etildi!",
+     * "data": { "id": 1, "status": "present" }
+     * }
      */
     public function checkIn(CheckInRequest $request): JsonResponse
     {
@@ -43,7 +56,6 @@ class AttendanceController extends Controller
         } catch (Exception $e) {
             $statusCode = (int) $e->getCode();
 
-            // Status kod 100-599 oralig'ida bo'lishini ta'minlash
             if ($statusCode < 100 || $statusCode >= 600) {
                 $statusCode = 400;
             }
@@ -56,8 +68,20 @@ class AttendanceController extends Controller
     }
 
     /**
-     * O'qituvchi uchun: Guruhning ma'lum bir kundagi davomati
-     * Ruxsat: 'admin', 'supervisor' (Middleware orqali)
+     * Guruh hisoboti
+     * * Ma'lum bir guruhning ma'lum bir kundagi barcha talabalari davomat ro'yxatini qaytaradi.
+     * * @authenticated
+     * @subgroup Admin va Supervisor amallari
+     * * @urlParam groupId int required Guruh ID raqami. Example: 5
+     * @queryParam date string Sanani ko'rsatish (Format: Y-m-d). Default: bugungi sana. Example: 2026-04-03
+     * * @response {
+     * "status": true,
+     * "message": "Amal muvaffaqiyatli bajarildi.",
+     * "data": [
+     * { "id": 1, "student_name": "Ali", "status": "present", ... },
+     * { "id": 2, "student_name": "Vali", "status": "absent", ... }
+     * ]
+     * }
      */
     public function groupReport(Request $request, int $groupId): JsonResponse
     {
@@ -73,8 +97,12 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Statistika API
-     * Ruxsat: 'admin', 'supervisor' (Middleware orqali)
+     * Guruh statistikasi
+     * * Guruhdagi talabalarning kelgan-kelmaganligi bo'yicha umumiy raqamlar (foiz va sonlarda).
+     * * @authenticated
+     * @subgroup Admin va Supervisor amallari
+     * * @urlParam groupId int required Guruh ID raqami. Example: 5
+     * @queryParam date string Sanani ko'rsatish (Format: Y-m-d). Example: 2026-04-03
      */
     public function statistics(Request $request, int $groupId): JsonResponse
     {

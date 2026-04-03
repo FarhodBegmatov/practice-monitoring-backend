@@ -48,5 +48,21 @@ class CheckInRequest extends FormRequest
             'lng.required' => 'Uzunlik (longitude) koordinatasi talab qilinadi.',
             'lng.between' => 'Uzunlik koordinatasi noto‘g‘ri formatda.',
         ];
+
+
+    }
+
+    public function bodyParameters(): array
+    {
+        return [
+            'lat' => [
+                'description' => 'Talabaning joriy kenglik koordinatasi.',
+                'example' => 41.3111,
+            ],
+            'lng' => [
+                'description' => 'Talabaning joriy uzunlik koordinatasi.',
+                'example' => 69.2797,
+            ],
+        ];
     }
 }

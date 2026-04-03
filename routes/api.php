@@ -45,10 +45,10 @@ Route::prefix('v1')->group(function () {
          * --- ADMIN PANELI (ADMIN & SUPERVISOR ONLY) ---
          * Bu yerda 'role:admin,supervisor' middleware ishlatildi
          */
-        Route::prefix('admin')->middleware('role:admin,supervisor')->group(function () {
+        Route::prefix('admin')->middleware('check.role:admin,supervisor')->group(function () {
             // Guruhlar va Foydalanuvchilar (CRUD)
-            Route::apiResource('groups', GroupController::class);
-            Route::apiResource('users', UserController::class);
+            Route::apiResource('groups', GroupController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::apiResource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 
             // Davomat hisobotlari
             Route::prefix('attendance')->group(function () {
@@ -61,7 +61,7 @@ Route::prefix('v1')->group(function () {
          * --- MOBIL ILOVA (STUDENTS ONLY) ---
          * Bu yerda 'role:student' middleware ishlatildi
          */
-        Route::prefix('mobile')->middleware('role:student')->group(function () {
+        Route::prefix('mobile')->middleware('check.role:student')->group(function () {
             // Talaba davomati
             Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
 

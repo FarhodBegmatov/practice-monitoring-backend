@@ -1,0 +1,232 @@
+name: 'Davomat boshqaruvi (Attendance)'
+description: |-
+
+  Talabalar davomati, guruh hisobotlari va statistika bilan ishlash uchun API.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/attendance/group/{groupId}'
+    metadata:
+      custom: []
+      groupName: 'Davomat boshqaruvi (Attendance)'
+      groupDescription: |-
+
+        Talabalar davomati, guruh hisobotlari va statistika bilan ishlash uchun API.
+      subgroup: |-
+        Admin va Supervisor amallari
+        * @urlParam groupId int required Guruh ID raqami. Example: 5
+      subgroupDescription: ''
+      title: |-
+        Guruh hisoboti
+        * Ma'lum bir guruhning ma'lum bir kundagi barcha talabalari davomat ro'yxatini qaytaradi.
+      description: '* @authenticated'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      groupId:
+        custom: []
+        name: groupId
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      groupId: architecto
+    queryParameters:
+      date:
+        custom: []
+        name: date
+        description: "Sanani ko'rsatish (Format: Y-m-d). Default: bugungi sana."
+        required: false
+        example: |-
+          2026-04-03
+          * @response {
+          "status": true,
+          "message": "Amal muvaffaqiyatli bajarildi.",
+          "data": [
+          { "id": 1, "student_name": "Ali", "status": "present", ... },
+          { "id": 2, "student_name": "Vali", "status": "absent", ... }
+          ]
+          }
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      date: |-
+        2026-04-03
+        * @response {
+        "status": true,
+        "message": "Amal muvaffaqiyatli bajarildi.",
+        "data": [
+        { "id": 1, "student_name": "Ali", "status": "present", ... },
+        { "id": 2, "student_name": "Vali", "status": "absent", ... }
+        ]
+        }
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/attendance/group/{groupId}/stats'
+    metadata:
+      custom: []
+      groupName: 'Davomat boshqaruvi (Attendance)'
+      groupDescription: |-
+
+        Talabalar davomati, guruh hisobotlari va statistika bilan ishlash uchun API.
+      subgroup: |-
+        Admin va Supervisor amallari
+        * @urlParam groupId int required Guruh ID raqami. Example: 5
+      subgroupDescription: ''
+      title: |-
+        Guruh statistikasi
+        * Guruhdagi talabalarning kelgan-kelmaganligi bo'yicha umumiy raqamlar (foiz va sonlarda).
+      description: '* @authenticated'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      groupId:
+        custom: []
+        name: groupId
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      groupId: architecto
+    queryParameters:
+      date:
+        custom: []
+        name: date
+        description: "Sanani ko'rsatish (Format: Y-m-d)."
+        required: false
+        example: '2026-04-03'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      date: '2026-04-03'
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/mobile/attendance/check-in
+    metadata:
+      custom: []
+      groupName: 'Davomat boshqaruvi (Attendance)'
+      groupDescription: |-
+
+        Talabalar davomati, guruh hisobotlari va statistika bilan ishlash uchun API.
+      subgroup: |-
+        Talaba amallari
+
+        * @bodyParam lat float required Talabaning joriy kenglik koordinatasi. Example: 41.3111
+        * @bodyParam lng float required Talabaning joriy uzunlik koordinatasi. Example: 69.2797
+        * @response 201 {
+        "status": true,
+        "message": "Davomat muvaffaqiyatli qayd etildi!",
+        "data": { "id": 1, "status": "present" }
+        }
+      subgroupDescription: ''
+      title: 'Talaba davomati (Check-in)'
+      description: |-
+        Bu yerda endpoint haqida batafsil ma'lumot yoziladi.
+        Scribe birinchi qatorni (Talaba davomati) sarlavha deb oladi.
+        * @authenticated
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      lat:
+        custom: []
+        name: lat
+        description: 'Talabaning joriy kenglik koordinatasi. Must be between -90 and 90.'
+        required: true
+        example: 41.3111
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      lng:
+        custom: []
+        name: lng
+        description: 'Talabaning joriy uzunlik koordinatasi. Must be between -180 and 180.'
+        required: true
+        example: 69.2797
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      lat: 41.3111
+      lng: 69.2797
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
