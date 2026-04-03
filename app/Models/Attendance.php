@@ -2,10 +2,28 @@
 
 namespace App\Models;
 
-use App\Traits\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Attendance extends Model
 {
-    use BelongsToOrganization;
+    protected $fillable = [
+        'student_id',
+        'group_id',
+        'supervisor_id',
+        'date',
+        'status',
+        'lat',
+        'lng',
+        'distance'
+    ];
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(Group::class);
+    }
 }

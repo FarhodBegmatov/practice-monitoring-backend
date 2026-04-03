@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,55 +18,53 @@ Route::prefix('v1')->group(function () {
 
     /**
      * --- OCHIQ YO'LLAR (PUBLIC ROUTES) ---
-     * Bu yo'llar uchun token talab qilinmaydi.
      */
     Route::prefix('auth')->group(function () {
-        // Universitet admini ro'yxatdan o'tishi
         Route::post('register', [RegisterController::class, 'register']);
-
-        // Barcha foydalanuvchilar (Admin, Supervisor, Student) uchun login
         Route::post('login', [LoginController::class, 'login']);
     });
 
-
     /**
      * --- HIMOYALANGAN YO'LLAR (PROTECTED ROUTES) ---
-     * Faqat yaroqli Bearer Token'ga ega foydalanuvchilar uchun.
      */
     Route::middleware('auth:sanctum')->group(function () {
 
         // Auth amallari
         Route::prefix('auth')->group(function () {
-            // Tizimdan chiqish (Tokenni o'chirish)
             Route::post('logout', [LoginController::class, 'logout']);
-
-            // Joriy foydalanuvchi ma'lumotlarini olish
             Route::get('me', function (Request $request) {
                 return response()->json([
                     'status' => 'success',
-                    'data' => $request->user()->load('organization')
+                    'data' => $request->user()->load(['organization', 'group'])
                 ]);
             });
         });
 
         /**
          * --- ADMIN PANELI (ADMIN & SUPERVISOR ONLY) ---
-         * Guruhlar va foydalanuvchilar boshqaruvi.
          */
         Route::prefix('admin')->group(function () {
-
-            // Guruhlar yo'nalishlari
+            // Guruhlar va Foydalanuvchilar (CRUD)
             Route::apiResource('groups', GroupController::class);
             Route::apiResource('users', UserController::class);
+
+            // Davomat hisobotlari
+            Route::prefix('attendance')->group(function () {
+                // Guruh hisoboti: GET /api/v1/admin/attendance/group/1
+                Route::get('group/{groupId}', [AttendanceController::class, 'groupReport']);
+            });
         });
 
         /**
          * --- MOBIL ILOVA (STUDENTS ONLY) ---
-         * Talabalar uchun davomat va topshiriqlar API.
          */
         Route::prefix('mobile')->group(function () {
-            // Kelgusida: 
-            // Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
+            // Talaba davomati: POST /api/v1/mobile/attendance/check-in
+            // Agar controllerda metod nomi 'store' bo'lsa, 'checkIn'ni 'store'ga almashtiring
+            Route::post('attendance/check-in', [AttendanceController::class, 'checkIn']);
+
+            // Kelgusida talaba o'z tarixini ko'rishi uchun
+            // Route::get('attendance/my-history', [AttendanceController::class, 'myHistory']);
         });
 
     });

@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Resources\Api\V1\Attendance;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class AttendanceResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'student' => $this->student->name ?? 'Noma’lum',
+            'status' => $this->status,
+            'distance' => $this->distance . " metr",
+            'date' => $this->date,
+            'time' => $this->created_at->format('H:i'),
+            'coordinates' => [
+                'lat' => (float) $this->lat,
+                'lng' => (float) $this->lng,
+            ]
+        ];
+    }
+}
