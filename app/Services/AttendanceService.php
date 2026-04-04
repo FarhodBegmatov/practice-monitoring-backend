@@ -6,12 +6,17 @@ use App\Models\Attendance;
 use App\Models\User;
 use App\Models\Group;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Repositories\Interfaces\AttendanceRepositoryInterface;
 use Exception;
 
 class AttendanceService
 {
+    public function __construct(
+        protected AttendanceRepositoryInterface $attendanceRepository
+    ) {
+    }
+
     /**
      * Talabani geofencing orqali davomatdan o'tkazish
      */
@@ -22,18 +27,13 @@ class AttendanceService
         $group = $student->group;
 
         if (!$group) {
-            // "Siz hech qanday guruhga biriktirilmagansiz."
             throw new Exception(__('messages.no_group'), 404);
         }
 
         // 2. Bugun uchun allaqachon davomat qilinganligini tekshiramiz
         $today = Carbon::today()->toDateString();
-        $alreadyExists = Attendance::where('student_id', $studentId)
-            ->where('date', $today)
-            ->exists();
 
-        if ($alreadyExists) {
-            // "Siz bugun uchun allaqachon davomatdan o‘tgansiz."
+        if ($this->attendanceRepository->exists($studentId, $today)) {
             throw new Exception(__('messages.already_checked'), 400);
         }
 
@@ -49,7 +49,6 @@ class AttendanceService
         $allowedRadius = $group->radius ?? 100;
 
         if ($distance > $allowedRadius) {
-            // "Siz guruh hududidan tashqaridasiz. Masofa: :distance metr."
             throw new Exception(
                 __('messages.out_of_range', [
                     'distance' => round($distance),
@@ -61,7 +60,7 @@ class AttendanceService
 
         // 5. Davomatni saqlaymiz
         $attendance = DB::transaction(function () use ($student, $group, $coords, $distance, $today) {
-            return Attendance::create([
+            return $this->attendanceRepository->create([
                 'student_id' => $student->id,
                 'group_id' => $group->id,
                 'supervisor_id' => $group->supervisor_id,
@@ -74,7 +73,6 @@ class AttendanceService
         });
 
         // 6. Real-time hodisani ishga tushiramiz (Broadcast)
-        // Bu admin panelga xabar yuboradi
         event(new \App\Events\StudentCheckedIn($attendance));
 
         return $attendance;
@@ -108,10 +106,7 @@ class AttendanceService
             ->where('role', 'student')
             ->count();
 
-        $presentCount = Attendance::where('group_id', $groupId)
-            ->where('date', $date)
-            ->where('status', 'present')
-            ->count();
+        $presentCount = $this->attendanceRepository->getPresentCount($groupId, $date);
 
         $attendancePercentage = $totalStudents > 0
             ? round(($presentCount / $totalStudents) * 100, 1)
@@ -137,9 +132,7 @@ class AttendanceService
             ->get();
 
         // 2. Shu kundagi mavjud davomatlarni olamiz
-        $attendances = Attendance::where('group_id', $groupId)
-            ->where('date', $date)
-            ->get()
+        $attendances = $this->attendanceRepository->getGroupAttendance($groupId, $date)
             ->keyBy('student_id');
 
         // 3. Har bir talaba uchun davomat ob'ektini hosil qilamiz (agar yo'q bo'lsa 'absent')

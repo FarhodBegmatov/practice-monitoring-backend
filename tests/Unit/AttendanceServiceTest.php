@@ -18,7 +18,7 @@ class AttendanceServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new AttendanceService();
+        $this->service = app(AttendanceService::class);
     }
 
     /** @test */

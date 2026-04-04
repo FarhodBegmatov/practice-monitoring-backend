@@ -3,48 +3,40 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Http\Requests\Api\V1\Auth\LoginRequest;
+use App\Services\AuthService;
+use App\Traits\ApiExceptionHandlerTrait;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\JsonResponse;
+use Exception;
 
 class LoginController extends Controller
 {
+    use ApiExceptionHandlerTrait;
+
+    public function __construct(
+        protected AuthService $authService
+    ) {
+    }
+
     /**
      * Foydalanuvchi tizimga kirishi (Login)
      */
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        // 1. Ma'lumotlarni validatsiya qilish
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+        try {
+            $result = $this->authService->login($request->validated());
 
-        // 2. Foydalanuvchini bazadan qidirish
-        $user = User::where('email', $request->email)->first();
-
-        // 3. Parolni tekshirish
-        if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([
-                'status' => false,
-                'message' => __('messages.login_error') // "Email yoki parol noto‘g‘ri."
-            ], 401);
+                'status' => true,
+                'message' => __('messages.login_success'),
+                'token' => $result['token'],
+                'token_type' => 'Bearer',
+                'user' => $result['user'],
+            ], 200);
+        } catch (Exception $e) {
+            return $this->errorResponse($e, 401);
         }
-
-        // 4. Avvalgi barcha tokenlarni o'chirish (Single Device Login)
-        $user->tokens()->delete();
-
-        // 5. Yangi token yaratish
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.login_success'), // "Tizimga muvaffaqiyatli kirdingiz."
-            'token' => $token,
-            'token_type' => 'Bearer',
-            'user' => $user->load('organization'),
-        ], 200);
     }
 
     /**
@@ -52,12 +44,11 @@ class LoginController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        // Foydalanuvchining joriy tokenini o'chirish
-        $request->user()->currentAccessToken()->delete();
+        $this->authService->logout($request->user());
 
         return response()->json([
             'status' => true,
-            'message' => __('messages.logout') // "Tizimdan muvaffaqiyatli chiqdingiz."
+            'message' => __('messages.logout')
         ], 200);
     }
 }

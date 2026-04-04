@@ -4,56 +4,43 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Auth\RegisterRequest;
-use App\Models\Organization;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use App\Services\AuthService;
+use App\Traits\ApiExceptionHandlerTrait;
 use Illuminate\Http\JsonResponse;
+use Exception;
 
 class RegisterController extends Controller
 {
+    use ApiExceptionHandlerTrait;
+
+    public function __construct(
+        protected AuthService $authService
+    ) {
+    }
+
     /**
      * Yangi Universitet va Adminni ro'yxatdan o'tkazish
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        return DB::transaction(function () use ($request) {
+        try {
+            $data = $request->validated();
 
-            // 1. Logotipni saqlash
-            $logoPath = null;
             if ($request->hasFile('org_logo')) {
-                $logoPath = $request->file('org_logo')->store('logos', 'public');
+                $data['org_logo_path'] = $request->file('org_logo')->store('logos', 'public');
             }
 
-            // 2. Universitetni yaratish
-            $organization = Organization::create([
-                'name' => $request->org_name,
-                'slug' => Str::slug($request->org_name) . '-' . rand(100, 999),
-                'address' => $request->org_address,
-                'logo' => $logoPath,
-            ]);
-
-            // 3. Admin foydalanuvchini yaratish (Organization bilan bog'langan holda)
-            $user = User::create([
-                'organization_id' => $organization->id,
-                'name' => $request->name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'password' => Hash::make($request->password),
-                'role' => 'admin',
-            ]);
-
-            // 4. Token yaratish
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $result = $this->authService->register($data);
 
             return response()->json([
                 'status' => true,
-                'message' => __('messages.register_success'), // "Ro‘yxatdan muvaffaqiyatli o‘tdingiz."
-                'token' => $token,
+                'message' => __('messages.register_success'),
+                'token' => $result['token'],
                 'token_type' => 'Bearer',
-                'user' => $user->load('organization'),
+                'user' => $result['user'],
             ], 201);
-        });
+        } catch (Exception $e) {
+            return $this->errorResponse($e);
+        }
     }
 }

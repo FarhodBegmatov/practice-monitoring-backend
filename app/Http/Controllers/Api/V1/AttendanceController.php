@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Attendance\CheckInRequest;
 use App\Http\Resources\Api\V1\Attendance\AttendanceResource;
 use App\Services\AttendanceService;
+use App\Traits\ApiExceptionHandlerTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +19,8 @@ use Exception;
  */
 class AttendanceController extends Controller
 {
+    use ApiExceptionHandlerTrait;
+
     public function __construct(
         protected AttendanceService $attendanceService
     ) {
@@ -54,16 +57,7 @@ class AttendanceController extends Controller
             ], 201);
 
         } catch (Exception $e) {
-            $statusCode = (int) $e->getCode();
-
-            if ($statusCode < 100 || $statusCode >= 600) {
-                $statusCode = 400;
-            }
-
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage()
-            ], $statusCode);
+            return $this->errorResponse($e);
         }
     }
 

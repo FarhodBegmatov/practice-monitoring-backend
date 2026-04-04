@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\Group\UpdateGroupRequest;
 use App\Http\Resources\Api\V1\Group\GroupResource;
 use App\Http\Resources\Api\V1\Group\GroupCollection;
 use App\Services\GroupService;
+use App\Traits\ApiExceptionHandlerTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Exception;
@@ -18,6 +19,8 @@ use Exception;
  */
 class GroupController extends Controller
 {
+    use ApiExceptionHandlerTrait;
+
     /**
      * Konstruktor orqali servisni inject qilamiz
      */
@@ -35,11 +38,7 @@ class GroupController extends Controller
             Auth::user()->organization_id
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'),
-            'data' => new GroupCollection($groups)
-        ]);
+        return $this->successResponse(new GroupCollection($groups));
     }
 
     /**
@@ -52,11 +51,7 @@ class GroupController extends Controller
             Auth::user()->organization_id
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'), // "Amal muvaffaqiyatli bajarildi."
-            'data' => new GroupResource($group)
-        ], 201);
+        return $this->successResponse(new GroupResource($group), __('messages.success'), 201);
     }
 
     /**
@@ -70,11 +65,7 @@ class GroupController extends Controller
             Auth::user()->organization_id
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'),
-            'data' => new GroupResource($group)
-        ]);
+        return $this->successResponse(new GroupResource($group));
     }
 
     /**
@@ -88,15 +79,9 @@ class GroupController extends Controller
                 Auth::user()->organization_id
             );
 
-            return response()->json([
-                'status' => true,
-                'message' => __('messages.success')
-            ]);
+            return $this->successResponse();
         } catch (Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage()
-            ], $e->getCode() ?: 400);
+            return $this->errorResponse($e);
         }
     }
 }

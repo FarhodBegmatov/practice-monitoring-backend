@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\User\UpdateUserRequest;
 use App\Http\Resources\Api\V1\User\UserResource;
 use App\Http\Resources\Api\V1\User\UserCollection;
 use App\Services\UserService;
+use App\Traits\ApiExceptionHandlerTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,8 @@ use Exception;
 
 class UserController extends Controller
 {
+    use ApiExceptionHandlerTrait;
+
     public function __construct(
         protected UserService $userService
     ) {
@@ -30,11 +33,7 @@ class UserController extends Controller
             $request->query('role')
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'),
-            'data' => new UserCollection($users)
-        ]);
+        return $this->successResponse(new UserCollection($users));
     }
 
     /**
@@ -47,11 +46,7 @@ class UserController extends Controller
             Auth::user()->organization_id
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'), // "Amal muvaffaqiyatli bajarildi."
-            'data' => new UserResource($user)
-        ], 201);
+        return $this->successResponse(new UserResource($user), __('messages.success'), 201);
     }
 
     /**
@@ -65,11 +60,7 @@ class UserController extends Controller
             Auth::user()->organization_id
         );
 
-        return response()->json([
-            'status' => true,
-            'message' => __('messages.success'),
-            'data' => new UserResource($user)
-        ]);
+        return $this->successResponse(new UserResource($user));
     }
 
     /**
@@ -80,15 +71,9 @@ class UserController extends Controller
         try {
             $this->userService->deleteUser($id, Auth::id(), Auth::user()->organization_id);
 
-            return response()->json([
-                'status' => true,
-                'message' => __('messages.success')
-            ]);
+            return $this->successResponse();
         } catch (Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => $e->getMessage()
-            ], $e->getCode() ?: 400);
+            return $this->errorResponse($e);
         }
     }
 }
