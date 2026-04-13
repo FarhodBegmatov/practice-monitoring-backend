@@ -6,7 +6,25 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Carbon;
+use App\Models\Organization;
+use App\Models\Group;
 
+/**
+ * @property int $id
+ * @property int|null $organization_id
+ * @property int|null $group_id
+ * @property string $name
+ * @property string $email
+ * @property string|null $phone
+ * @property string $password
+ * @property string $role
+ * @property string|null $device_id
+ * @property string|null $face_descriptor
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
@@ -16,13 +34,16 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'organization_id',
+        'group_id',
         'name',
         'email',
         'phone',
         'password',
         'role',
         'device_id',
+        'face_descriptor',
     ];
+
 
     /**
      * The attributes that should be hidden for serialization.

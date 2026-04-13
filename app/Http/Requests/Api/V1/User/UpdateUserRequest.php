@@ -4,12 +4,16 @@ namespace App\Http\Requests\Api\V1\User;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Auth::user()->role === 'admin';
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $user && $user->role === 'admin';
     }
 
     public function rules(): array
@@ -23,6 +27,8 @@ class UpdateUserRequest extends FormRequest
             'password' => 'sometimes|nullable|string|min:8',
             'role' => 'sometimes|in:supervisor,student',
             'phone' => 'nullable|string|max:20',
+            'group_id' => 'nullable|exists:groups,id',
+            'face_descriptor' => 'nullable|string',
         ];
     }
 }

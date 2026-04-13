@@ -40,4 +40,10 @@ class Group extends Model
         // Faqat 'student' rolidagilarni olish uchun filter qo'shish ham mumkin
         return $this->hasMany(User::class)->where('role', 'student');
     }
+
+    public function users()
+{
+    // Agar guruhga bir nechta foydalanuvchi biriksa
+    return $this->hasMany(User::class); 
+}
 }

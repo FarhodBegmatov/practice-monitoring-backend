@@ -8,21 +8,27 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
-    /**
-     * So'rovni qayta ishlash.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @param  string  ...$roles  // Dinamik rollar ro'yxati
-     */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        // 1. Foydalanuvchi tizimga kirganmi?
-        // 2. Uning roli ruxsat etilgan rollar ro'yxatida bormi?
-        if (!$request->user() || !in_array($request->user()->role, $roles)) {
+        $user = $request->user();
+
+        // 1. Foydalanuvchi tizimga kirmagan bo'lsa
+        if (!$user) {
             return response()->json([
                 'status' => false,
-                'message' => __('messages.unauthorized')
+                'message' => 'Avtorizatsiya xatosi. Token mavjud emas yoki yaroqsiz.',
+            ], 401);
+        }
+
+        // 2. Rolni tekshirish (Kichik harflarga o'girib solishtirish xavfsizroq)
+        if (!in_array(strtolower($user->role), array_map('strtolower', $roles))) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Sizda ushbu sahifaga kirish huquqi yo\'q.',
+                'debug' => [
+                    'your_role' => $user->role,
+                    'required' => $roles
+                ]
             ], 403);
         }
 

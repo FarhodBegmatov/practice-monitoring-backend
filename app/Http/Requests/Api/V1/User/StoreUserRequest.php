@@ -39,6 +39,7 @@ class StoreUserRequest extends FormRequest
                     }
                 },
             ],
+            'face_descriptor' => 'nullable|string',
         ];
     }
 }
