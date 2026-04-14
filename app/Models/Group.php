@@ -16,7 +16,8 @@ class Group extends Model
         'supervisor_id',
         'lat',
         'lng',
-        'radius'
+        'radius',
+        'total_days'
     ];
 
     /**

@@ -25,6 +25,7 @@ class GroupResource extends JsonResource
                 'longitude' => (float) $this->lng,
                 'radius' => (int) $this->radius,
             ],
+            'total_days' => (int) $this->total_days,
             'created_date' => $this->created_at->format('d.m.Y H:i'),
         ];
     }

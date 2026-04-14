@@ -34,6 +34,7 @@ class UpdateGroupRequest extends FormRequest
             'lat' => 'sometimes|required|numeric|between:-90,90',
             'lng' => 'sometimes|required|numeric|between:-180,180',
             'radius' => 'sometimes|required|integer|min:10|max:1000',
+            'total_days' => 'sometimes|required|integer|min:1|max:365',
         ];
     }
 }

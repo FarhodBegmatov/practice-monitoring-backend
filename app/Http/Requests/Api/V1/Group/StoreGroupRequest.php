@@ -39,6 +39,7 @@ class StoreGroupRequest extends FormRequest
             'lat' => 'required|numeric|between:-90,90',
             'lng' => 'required|numeric|between:-180,180',
             'radius' => 'nullable|integer|min:10|max:1000',
+            'total_days' => 'required|integer|min:1|max:365',
         ];
     }
 

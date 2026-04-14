@@ -90,17 +90,24 @@ class ProfileController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Faqat talabalar uchun'], 403);
         }
 
-        // Oddiy statistika (kelajakda murakkablashtirish mumkin)
-        $totalAttendance = \App\Models\Attendance::where('user_id', $user->id)->count();
-        $presentDays = \App\Models\Attendance::where('user_id', $user->id)->where('status', 'present')->count();
+        // Haqiqiy statistika
+        // 1. Guruhda belgilangan jami qatnashish lozim bo'lgan kunlar (Amaliyot davomiyligi)
+        $totalDays = $user->group ? $user->group->total_days : 0;
+
+        // 2. Talaba necha marta kelgan (student_id ishlatiladi)
+        $presentDays = \App\Models\Attendance::where('student_id', $user->id)
+            ->where('status', 'present')
+            ->count();
+
+        // 3. Jami topshiriqlar (user_id ishlatiladi)
         $totalTasks = \App\Models\ActivityLog::where('user_id', $user->id)->count();
 
         return response()->json([
             'status' => 'success',
             'data' => [
-                'total_days' => $totalAttendance,
+                'total_days' => $totalDays,
                 'present_days' => $presentDays,
-                'attendance_percentage' => $totalAttendance > 0 ? round(($presentDays / $totalAttendance) * 100, 1) : 0,
+                'attendance_percentage' => $totalDays > 0 ? round(($presentDays / $totalDays) * 100, 1) : 0,
                 'total_tasks' => $totalTasks
             ]
         ]);
