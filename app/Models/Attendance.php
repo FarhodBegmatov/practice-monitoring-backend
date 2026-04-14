@@ -13,6 +13,8 @@ class Attendance extends Model
         'supervisor_id',
         'date',
         'status',
+        'check_in',
+        'check_out',
         'lat',
         'lng',
         'distance'

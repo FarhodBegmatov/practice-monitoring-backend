@@ -155,4 +155,128 @@ class AttendanceService
             return $attendance;
         });
     }
+
+    /**
+     * Yuz orqali davomatni belgilash
+     */
+    public function markFaceAttendance(int $studentId, string $type): Attendance
+    {
+        $student = User::with('group')->findOrFail($studentId);
+        $group = $student->group;
+        $today = Carbon::today()->toDateString();
+        $now = Carbon::now();
+
+        // Bugun uchun davomat bor-yo'qligini tekshiramiz
+        $attendance = Attendance::where('student_id', $studentId)
+            ->where('date', $today)
+            ->first();
+
+        return DB::transaction(function () use ($student, $group, $today, $now, $type, $attendance) {
+            if ($type === 'arrival') {
+                if ($attendance && $attendance->check_in) {
+                    throw new Exception(__('messages.already_checked'), 400);
+                }
+
+                if (!$attendance) {
+                    return $this->attendanceRepository->create([
+                        'student_id' => $student->id,
+                        'group_id' => $group?->id,
+                        'supervisor_id' => $group?->supervisor_id,
+                        'date' => $today,
+                        'status' => 'present',
+                        'check_in' => $now->toTimeString(),
+                        'lat' => $group?->lat,
+                        'lng' => $group?->lng,
+                        'distance' => 0,
+                    ]);
+                } else {
+                    $attendance->update([
+                        'check_in' => $now->toTimeString(),
+                        'status' => 'present'
+                    ]);
+                    return $attendance->fresh();
+                }
+            } else { // departure
+                if (!$attendance) {
+                    // Kelganligi qayd etilmagan bo'lsa ham ketdi qilishga ruxsat beramiz (ixtiyoriy)
+                    return $this->attendanceRepository->create([
+                        'student_id' => $student->id,
+                        'group_id' => $group?->id,
+                        'supervisor_id' => $group?->supervisor_id,
+                        'date' => $today,
+                        'status' => 'present',
+                        'check_out' => $now->toTimeString(),
+                        'lat' => $group?->lat,
+                        'lng' => $group?->lng,
+                        'distance' => 0,
+                    ]);
+                } else {
+                    if ($attendance->check_out) {
+                        throw new Exception("Bugun uchun chiqish allaqachon qayd etilgan.", 400);
+                    }
+
+                    $attendance->update([
+                        'check_out' => $now->toTimeString()
+                    ]);
+                    return $attendance->fresh();
+                }
+            }
+        });
+    }
+
+    /**
+     * Kunlik monitoring jadvali uchun ma'lumotlarni yig'ish
+     */
+    public function getDailyBoardData(int $groupId, string $date, ?int $studentId = null)
+    {
+        // 1. Guruhdagi barcha talabalarni yuklaymiz (davomat va topshiriqlar bilan)
+        $query = User::where('group_id', $groupId)
+            ->where('role', 'student');
+
+        if ($studentId) {
+            $query->where('id', $studentId);
+        }
+
+        $students = $query->with(['attendances' => function ($q) use ($date) {
+                $q->where('date', $date);
+            }, 'activityLogs' => function ($q) use ($date) {
+                $q->whereDate('created_at', $date);
+            }])
+            ->get();
+
+        // 2. Ma'lumotlarni soddalashtirilgan formatga o'tkazamiz
+        return $students->map(function ($student) {
+            $attendance = $student->attendances->first();
+            $hasTask = $student->activityLogs->count() > 0;
+
+            return [
+                'id' => $student->id,
+                'name' => $student->name,
+                'check_in' => $attendance?->check_in,
+                'check_out' => $attendance?->check_out,
+                'status' => $attendance?->status ?? 'absent',
+                'task_status' => $hasTask ? 'completed' : 'pending',
+                'activity_logs' => $student->activityLogs->map(function($log) {
+                    return [
+                        'description' => $log->description,
+                        'file_url' => $log->image_path ? \Illuminate\Support\Facades\Storage::url($log->image_path) : null,
+                        'created_at' => $log->created_at->format('H:i'),
+                    ];
+                }),
+            ];
+        });
+    }
+
+    /**
+     * Face ID orqali davomatni belgilash (broadcasting bilan)
+     */
+    public function markFaceAttendanceWithEvent(int $studentId, string $type): Attendance
+    {
+        $attendance = $this->markFaceAttendance($studentId, $type);
+        
+        // Real-time hodisani ishga tushiramiz
+        event(new \App\Events\StudentCheckedIn($attendance));
+
+        return $attendance;
+    }
 }

@@ -24,7 +24,7 @@ class StoreActivityLogRequest extends FormRequest
         return [
             'attendance_id' => 'required|exists:attendances,id',
             'description' => 'required|string|min:10',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx,zip,rar,7z|max:5120',
         ];
     }
 }

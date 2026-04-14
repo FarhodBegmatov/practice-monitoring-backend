@@ -23,6 +23,7 @@ class UserResource extends JsonResource
                 ];
             }),
 
+            'face_descriptor' => $this->face_descriptor,
             'joined_at' => $this->created_at->format('d.m.Y'),
         ];
     }

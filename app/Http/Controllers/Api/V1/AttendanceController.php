@@ -62,6 +62,21 @@ class AttendanceController extends Controller
     }
 
     /**
+     * Talabaning bugungi davomatini olish
+     */
+    public function todayAttendance(): JsonResponse
+    {
+        $attendance = \App\Models\Attendance::where('student_id', Auth::id())
+            ->where('date', now()->toDateString())
+            ->first();
+
+        return response()->json([
+            'status' => true,
+            'data' => $attendance ? new AttendanceResource($attendance) : null
+        ]);
+    }
+
+    /**
      * Guruh hisoboti
      * * Ma'lum bir guruhning ma'lum bir kundagi barcha talabalari davomat ro'yxatini qaytaradi.
      * * @authenticated
@@ -108,5 +123,31 @@ class AttendanceController extends Controller
             'message' => __('messages.success'),
             'data' => $stats
         ]);
+    }
+
+    /**
+     * Yuz orqali davomatni belgilash (Admin Panel uchun)
+     */
+    public function markFaceAttendance(Request $request): JsonResponse
+    {
+        $request->validate([
+            'student_id' => 'required|exists:users,id',
+            'type' => 'required|in:arrival,departure'
+        ]);
+
+        try {
+            $attendance = $this->attendanceService->markFaceAttendanceWithEvent(
+                (int) $request->student_id, 
+                $request->type
+            );
+
+            return response()->json([
+                'status' => true,
+                'message' => __('messages.attendance_success'),
+                'data' => new AttendanceResource($attendance)
+            ], 201);
+        } catch (Exception $e) {
+            return $this->errorResponse($e);
+        }
     }
 }

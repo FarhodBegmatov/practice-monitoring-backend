@@ -16,6 +16,8 @@ class AttendanceResource extends JsonResource
             'distance' => ($this->distance ?? 0) . " metr",
             'date' => $this->date,
             'time' => $this->created_at ? $this->created_at->format('H:i') : '--:--',
+            'check_in' => $this->check_in ? \Carbon\Carbon::parse($this->check_in)->format('H:i') : null,
+            'check_out' => $this->check_out ? \Carbon\Carbon::parse($this->check_out)->format('H:i') : null,
             'coordinates' => [
                 'lat' => (float) ($this->lat ?? 0),
                 'lng' => (float) ($this->lng ?? 0),
