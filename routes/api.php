@@ -65,6 +65,14 @@ Route::prefix('v1')->group(function () {
                 'data' => $request->user()->load(['organization', 'group'])
             ]);
         });
+        
+        Route::prefix('profile')->group(function () {
+            Route::put('/', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'update']);
+            Route::post('/image', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'updateImage']);
+            Route::put('/password', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'updatePassword']);
+            Route::get('/statistics', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'statistics']);
+        });
+
         Route::post('auth/logout', [LoginController::class, 'logout']);
     });
 });

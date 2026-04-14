@@ -20,6 +20,9 @@ class UserResource extends JsonResource
                 return [
                     'id' => $this->group_id,
                     'name' => $this->group->name ?? null,
+                    'lat' => $this->group->lat ?? null,
+                    'lng' => $this->group->lng ?? null,
+                    'radius' => $this->group->radius ?? 500,
                 ];
             }),
 

@@ -42,6 +42,7 @@ class User extends Authenticatable
         'role',
         'device_id',
         'face_descriptor',
+        'avatar',
     ];
 
 
@@ -60,6 +61,19 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    /**
+     * The accessors to append to the model's array form.
+     */
+    protected $appends = ['avatar_url'];
+
+    /**
+     * Get the user's avatar URL.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar ? \Illuminate\Support\Facades\Storage::url($this->avatar) : null;
+    }
 
     /**
      * Universitet bilan bog'liqlik
