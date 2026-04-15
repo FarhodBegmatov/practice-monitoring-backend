@@ -268,6 +268,52 @@ class AttendanceService
     }
 
     /**
+     * Guruh bo'yicha yoki ma'lum bir guruhdagi talaba bo'yicha umumiy statistika (Jadval uchun)
+     */
+    public function getOverallStats(int $groupId, ?int $studentId = null)
+    {
+        $group = \App\Models\Group::find($groupId);
+        $totalDays = $group ? $group->total_days : 30; // Amaliyot muddati
+
+        // Amaliyotning nechanchi kuni (shu guruh bo'yicha davomat qayd etilgan noyob kunlar)
+        $daysPassed = Attendance::where('group_id', $groupId)->distinct('date')->count('date');
+
+        // Barcha talabalarni va ularning statistikasini yuklaymiz
+        $query = \App\Models\User::where('group_id', $groupId)->where('role', 'student');
+        if ($studentId) {
+            $query->where('id', $studentId);
+        }
+
+        $students = $query->withCount([
+            'attendances as present_count' => function ($q) {
+                $q->where('status', 'present');
+            },
+            'attendances as absent_count' => function ($q) {
+                $q->where('status', 'absent');
+            },
+            'activityLogs as task_count'
+        ])->get();
+
+        return [
+            'overview' => [
+                'total_required_days' => $totalDays,
+                'days_passed' => $daysPassed,
+                'total_group_presents' => (int) $students->sum('present_count'),
+                'total_group_tasks' => (int) $students->sum('task_count')
+            ],
+            'students' => $students->map(function($student) {
+                return [
+                    'id' => $student->id,
+                    'name' => $student->name,
+                    'present_count' => $student->present_count,
+                    'absent_count' => $student->absent_count,
+                    'task_count' => $student->task_count,
+                ];
+            })
+        ];
+    }
+
+    /**
      * Face ID orqali davomatni belgilash (broadcasting bilan)
      */
     public function markFaceAttendanceWithEvent(int $studentId, string $type): Attendance

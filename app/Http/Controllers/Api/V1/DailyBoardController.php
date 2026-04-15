@@ -24,15 +24,19 @@ class DailyBoardController extends Controller
             $user = $request->user();
             $date = $request->query('date', now()->toDateString());
             
-            // Agar talaba bo'lsa, faqat o'ziga tegishli ma'lumotni ko'rsatamiz
-            $studentId = $user->role === 'student' ? $user->id : null;
+            // Talaba bo'lsa ham butun guruh monitorini ko'rishi kerak (mijoz talabi)
+            $studentId = null;
             
             $data = $this->attendanceService->getDailyBoardData($groupId, $date, $studentId);
+            $overallStats = $this->attendanceService->getOverallStats($groupId, $studentId);
 
             return response()->json([
                 'status' => true,
                 'message' => __('messages.success'),
-                'data' => $data
+                'data' => [
+                    'daily_records' => $data,
+                    'overall_stats' => $overallStats
+                ]
             ]);
         } catch (Exception $e) {
             return response()->json([
