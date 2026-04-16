@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'phone' => fake()->phoneNumber(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => fake()->randomElement(['student', 'supervisor', 'admin']),
+            'role' => fake()->randomElement(['student', 'supervisor', 'admin', 'officer', 'auditor']),
             'remember_token' => Str::random(10),
         ];
     }
@@ -45,13 +45,39 @@ class UserFactory extends Factory
         ]);
     }
 
-    /**
-     * Admin yaratish uchun maxsus holat
-     */
     public function admin(): static
     {
         return $this->state(fn(array $attributes) => [
             'role' => 'admin',
+        ]);
+    }
+
+    public function superadmin(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'role' => 'superadmin',
+            'organization_id' => null,
+        ]);
+    }
+
+    public function auditor(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'role' => 'auditor',
+        ]);
+    }
+
+    public function supervisor(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'role' => 'supervisor',
+        ]);
+    }
+
+    public function officer(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'role' => 'officer',
         ]);
     }
 

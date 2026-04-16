@@ -21,7 +21,7 @@ class StoreUserRequest extends FormRequest
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:supervisor,student',
+            'role' => 'required|in:supervisor,student,officer,auditor',
             'phone' => 'nullable|string|max:20',
 
             'group_id' => [

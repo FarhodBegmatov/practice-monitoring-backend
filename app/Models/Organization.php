@@ -30,6 +30,14 @@ class Organization extends Model
     }
 
     /**
+     * Tashkilotga tegishli fakultetlar.
+     */
+    public function faculties(): HasMany
+    {
+        return $this->hasMany(Faculty::class);
+    }
+
+    /**
      * Tashkilot ichidagi barcha guruhlar.
      */
     public function groups(): HasMany

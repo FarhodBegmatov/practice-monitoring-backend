@@ -9,6 +9,9 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\DailyBoardController;
 use App\Http\Controllers\Api\V1\ActivityLogController;
+use App\Http\Controllers\Api\V1\SuperAdmin\OrganizationController;
+use App\Http\Controllers\Api\V1\Admin\StructureController;
+use App\Http\Controllers\Api\V1\Auditor\StatisticsController;
 
 Route::prefix('v1')->group(function () {
 
@@ -21,13 +24,39 @@ Route::prefix('v1')->group(function () {
     // Protected Routes
     Route::middleware(['auth:sanctum'])->group(function () {
 
-        // Admin & Supervisor Panel
+        // 1. SuperAdmin: Tashkilotlarni boshqarish
+        Route::group([
+            'prefix' => 'super-admin',
+            'middleware' => ['check.role:superadmin']
+        ], function () {
+            Route::apiResource('organizations', OrganizationController::class)->only(['index', 'store', 'update', 'destroy']);
+        });
+
+        // 2. Admin (Tashkilot Admini): O'z tashkiloti tarkibini boshqarish
+        Route::group([
+            'prefix' => 'org-admin',
+            'middleware' => ['check.role:admin']
+        ], function () {
+            Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
+            Route::post('structure/faculties', [StructureController::class, 'storeFaculty']);
+            Route::post('structure/faculties/{id}/departments', [StructureController::class, 'storeDepartment']);
+            Route::apiResource('users', UserController::class); // Supervisor va Officerlarni boshqarish uchun
+        });
+
+        // 3. Auditor: Monitoring va Statistika
+        Route::group([
+            'prefix' => 'auditor',
+            'middleware' => ['check.role:auditor']
+        ], function () {
+            Route::get('dashboard', [StatisticsController::class, 'dashboard']);
+        });
+
+        // 4. Admin & Supervisor Panel (Existing)
         Route::group([
             'prefix' => 'admin',
             'middleware' => ['check.role:admin,supervisor']
         ], function () {
             Route::apiResource('groups', GroupController::class);
-            Route::apiResource('users', UserController::class);
             
             // Faqat admin va supervisor uchun ruxsat berilgan boshqa davomat amallari
             Route::prefix('attendance')->group(function () {

@@ -12,6 +12,8 @@ class Group extends Model
 
     protected $fillable = [
         'organization_id',
+        'faculty_id',
+        'department_id',
         'name',
         'supervisor_id',
         'lat',
@@ -26,6 +28,14 @@ class Group extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    /**
+     * Guruh qaysi kafedraga tegishli
+     */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**
