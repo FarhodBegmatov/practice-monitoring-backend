@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\SuperAdmin\OrganizationController;
 use App\Http\Controllers\Api\V1\Admin\StructureController;
 use App\Http\Controllers\Api\V1\Auditor\StatisticsController;
+use App\Http\Controllers\Api\V1\SuperAdmin\StatisticsController as SuperAdminStats;
 
 Route::prefix('v1')->group(function () {
 
@@ -30,6 +31,14 @@ Route::prefix('v1')->group(function () {
             'middleware' => ['check.role:superadmin']
         ], function () {
             Route::apiResource('organizations', OrganizationController::class)->only(['index', 'store', 'update', 'destroy']);
+            
+            // Statistika va Monitoring
+            Route::prefix('statistics')->group(function () {
+                Route::get('overview', [SuperAdminStats::class, 'overview']);
+                Route::get('organizations/{id}/faculties', [SuperAdminStats::class, 'organizationFaculties']);
+                Route::get('faculties/{id}/departments', [SuperAdminStats::class, 'facultyDepartments']);
+                Route::get('departments/{id}/groups', [SuperAdminStats::class, 'departmentGroups']);
+            });
         });
 
         // 2. Admin (Tashkilot Admini): O'z tashkiloti tarkibini boshqarish
@@ -39,8 +48,25 @@ Route::prefix('v1')->group(function () {
         ], function () {
             Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
             Route::post('structure/faculties', [StructureController::class, 'storeFaculty']);
+            Route::put('structure/faculties/{id}', [StructureController::class, 'updateFaculty']);
+            Route::delete('structure/faculties/{id}', [StructureController::class, 'destroyFaculty']);
             Route::post('structure/faculties/{id}/departments', [StructureController::class, 'storeDepartment']);
-            Route::apiResource('users', UserController::class); // Supervisor va Officerlarni boshqarish uchun
+            Route::put('structure/departments/{id}', [StructureController::class, 'updateDepartment']);
+            Route::delete('structure/departments/{id}', [StructureController::class, 'destroyDepartment']);
+            Route::apiResource('users', UserController::class)->except(['index']); // Yaratish/o'chirish faqat admin uchun
+        });
+
+        // 3. Admin va Auditor uchun umumiy o'qish (Read-only) marshrutlari
+        Route::group([
+            'prefix' => 'org-admin',
+            'middleware' => ['check.role:admin,auditor']
+        ], function () {
+            Route::get('users', [UserController::class, 'index']); // Auditor ham xodimlar ro'yxatini ko'rishi kerak
+            Route::get('statistics/overview', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'overview']);
+            Route::get('statistics/faculties', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'faculties']);
+            Route::get('statistics/faculties/{id}/departments', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'departments']);
+            Route::get('statistics/departments/{id}/groups', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'groups']);
+            Route::get('statistics/users/{id}/groups', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'userGroups']);
         });
 
         // 3. Auditor: Monitoring va Statistika
@@ -57,6 +83,8 @@ Route::prefix('v1')->group(function () {
             'middleware' => ['check.role:admin,supervisor']
         ], function () {
             Route::apiResource('groups', GroupController::class);
+            Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
+            Route::apiResource('users', UserController::class);
             
             // Faqat admin va supervisor uchun ruxsat berilgan boshqa davomat amallari
             Route::prefix('attendance')->group(function () {

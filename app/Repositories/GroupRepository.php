@@ -10,9 +10,14 @@ class GroupRepository implements GroupRepositoryInterface
 {
     public function getAllByOrganization(int $orgId): Collection
     {
-        return Group::where('organization_id', $orgId)
-            ->with('supervisor:id,name')
-            ->get();
+        $query = Group::where('organization_id', $orgId)
+            ->with('supervisor:id,name');
+
+        if (auth()->check() && auth()->user()->role === 'supervisor') {
+            $query->where('supervisor_id', auth()->id());
+        }
+
+        return $query->get();
     }
 
     public function findByIdAndOrg(int $id, int $orgId): Group

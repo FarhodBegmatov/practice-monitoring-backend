@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\Interfaces\GroupRepositoryInterface;
 use App\Models\Group;
+use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class GroupService
@@ -21,6 +22,11 @@ class GroupService
     public function createGroup(array $data, int $orgId): Group
     {
         $data['organization_id'] = $orgId;
+        
+        // Agar foydalanuvchi supervisor bo'lsa, uni avtomatik guruhga mas'ul qilamiz
+        if (Auth::user()->role === 'supervisor') {
+            $data['supervisor_id'] = Auth::id();
+        }
 
         // Senior Tip: Bu yerda koordinatalar validatsiyasini tekshirish mumkin
         if (!isset($data['lat']) || !isset($data['lng'])) {
@@ -36,6 +42,11 @@ class GroupService
 
         if (!$group) {
             throw new Exception(__('messages.not_found'), 404);
+        }
+
+        // Agar foydalanuvchi supervisor bo'lsa, supervisor_id ni o'zgartirishiga yo'l qo'ymaymiz
+        if (Auth::user()->role === 'supervisor') {
+            $data['supervisor_id'] = Auth::id();
         }
 
         $this->groupRepository->update($group, $data);

@@ -9,17 +9,18 @@ class UpdateGroupRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Faqat admin yoki guruhga biriktirilgan supervisor tahrirlay olishi mumkin (ixtiyoriy mantiq)
-        return Auth::user()->role === 'admin';
+        return in_array(Auth::user()->role, ['admin', 'supervisor']);
     }
 
     public function rules(): array
     {
         return [
             'name' => 'sometimes|required|string|max:255',
+            'faculty_id' => 'sometimes|required|exists:faculties,id',
+            'department_id' => 'sometimes|required|exists:departments,id',
             'supervisor_id' => [
                 'sometimes',
-                'required',
+                'nullable',
                 'exists:users,id',
                 function ($attribute, $value, $fail) {
                     $exists = \DB::table('users')

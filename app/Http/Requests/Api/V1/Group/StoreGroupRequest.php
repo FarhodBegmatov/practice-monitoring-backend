@@ -12,7 +12,7 @@ class StoreGroupRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()->role === 'admin';
+        return in_array(Auth::user()->role, ['admin', 'supervisor']);
     }
 
     /**
@@ -22,8 +22,11 @@ class StoreGroupRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'faculty_id' => 'required|exists:faculties,id',
+            'department_id' => 'required|exists:departments,id',
             'supervisor_id' => [
-                'required',
+                'sometimes',
+                'nullable',
                 'exists:users,id',
                 // Qo'shimcha xavfsizlik: Supervisor ushbu tashkilotga tegishli bo'lishi shart
                 function ($attribute, $value, $fail) {

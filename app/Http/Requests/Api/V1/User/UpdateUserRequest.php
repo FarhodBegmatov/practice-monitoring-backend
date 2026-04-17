@@ -13,7 +13,7 @@ class UpdateUserRequest extends FormRequest
         /** @var User $user */
         $user = Auth::user();
 
-        return $user && $user->role === 'admin';
+        return $user && in_array($user->role, ['admin', 'supervisor']);
     }
 
     public function rules(): array

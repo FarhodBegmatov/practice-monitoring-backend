@@ -12,7 +12,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return Auth::user()->role === 'admin';
+        return in_array(Auth::user()->role, ['admin', 'supervisor']);
     }
 
     public function rules(): array
@@ -22,7 +22,7 @@ class StoreUserRequest extends FormRequest
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'role' => 'required|in:supervisor,student,officer,auditor',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'required|string|max:20',
 
             'group_id' => [
                 'nullable',
