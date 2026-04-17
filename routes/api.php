@@ -80,11 +80,19 @@ Route::prefix('v1')->group(function () {
         // 4. Admin & Supervisor Panel (Existing)
         Route::group([
             'prefix' => 'admin',
+            'middleware' => ['check.role:admin,supervisor,auditor']
+        ], function () {
+            Route::get('groups', [GroupController::class, 'index']);
+            Route::get('users', [UserController::class, 'index']);
+        });
+
+        Route::group([
+            'prefix' => 'admin',
             'middleware' => ['check.role:admin,supervisor']
         ], function () {
-            Route::apiResource('groups', GroupController::class);
+            Route::apiResource('groups', GroupController::class)->except(['index']);
+            Route::apiResource('users', UserController::class)->except(['index']);
             Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
-            Route::apiResource('users', UserController::class);
             
             // Faqat admin va supervisor uchun ruxsat berilgan boshqa davomat amallari
             Route::prefix('attendance')->group(function () {
@@ -100,7 +108,7 @@ Route::prefix('v1')->group(function () {
                 ->middleware('check.role:admin,supervisor,student');
             
             Route::get('daily/{groupId}', [DailyBoardController::class, 'index'])
-                ->middleware('check.role:admin,supervisor,student');
+                ->middleware('check.role:admin,supervisor,student,auditor');
 
             Route::get('today', [AttendanceController::class, 'todayAttendance'])
                 ->middleware('check.role:student');
