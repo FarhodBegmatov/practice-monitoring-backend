@@ -31,6 +31,14 @@ class Group extends Model
     }
 
     /**
+     * Guruh qaysi fakultetga tegishli
+     */
+    public function faculty(): BelongsTo
+    {
+        return $this->belongsTo(Faculty::class);
+    }
+
+    /**
      * Guruh qaysi kafedraga tegishli
      */
     public function department(): BelongsTo
