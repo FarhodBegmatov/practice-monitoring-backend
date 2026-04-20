@@ -15,6 +15,8 @@ class GroupResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'faculty_id' => $this->faculty_id,
+            'department_id' => $this->department_id,
             'faculty' => [
                 'id' => $this->faculty->id ?? null,
                 'name' => $this->faculty->name ?? null,

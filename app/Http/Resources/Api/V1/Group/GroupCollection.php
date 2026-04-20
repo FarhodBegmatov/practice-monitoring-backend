@@ -14,7 +14,7 @@ class GroupCollection extends ResourceCollection
     {
         return [
             // Har bir elementni GroupResource orqali o'tkazamiz (DRY!)
-            'groups' => $this->collection,
+            'data' => $this->collection,
 
             // Qo'shimcha statistika yoki meta ma'lumotlar
             'meta' => [
