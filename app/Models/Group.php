@@ -19,7 +19,8 @@ class Group extends Model
         'lat',
         'lng',
         'radius',
-        'total_days'
+        'total_days',
+        'start_date',
     ];
 
     /**

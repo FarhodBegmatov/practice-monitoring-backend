@@ -273,41 +273,78 @@ class AttendanceService
     public function getOverallStats(int $groupId, ?int $studentId = null)
     {
         $group = \App\Models\Group::find($groupId);
-        $totalDays = $group ? $group->total_days : 30; // Amaliyot muddati
+        $totalDays = $group ? $group->total_days : 30;
+        $startDate = $group->start_date ? Carbon::parse($group->start_date) : null;
+        
+        // Agar guruhda start_date bo'lmasa, birinchi davomat sanasini olamiz
+        if (!$startDate) {
+            $firstAttendance = Attendance::where('group_id', $groupId)->orderBy('date', 'asc')->first();
+            $startDate = $firstAttendance ? Carbon::parse($firstAttendance->date) : Carbon::today()->subDays(6); // default oxirgi 7 kun
+        }
 
-        // Amaliyotning nechanchi kuni (shu guruh bo'yicha davomat qayd etilgan noyob kunlar)
-        $daysPassed = Attendance::where('group_id', $groupId)->distinct('date')->count('date');
+        $endDate = Carbon::today();
+        $dates = [];
+        $currentDate = clone $startDate;
+        
+        // Cheksiz siklni oldini olish uchun va juda uzun bo'lib ketmasligi uchun
+        $limit = 180; // max 6 oy
+        while ($currentDate <= $endDate && $limit > 0) {
+            $dates[] = $currentDate->toDateString();
+            $currentDate->addDay();
+            $limit--;
+        }
 
-        // Barcha talabalarni va ularning statistikasini yuklaymiz
+        // Barcha talabalarni yuklaymiz
         $query = \App\Models\User::where('group_id', $groupId)->where('role', 'student');
         if ($studentId) {
             $query->where('id', $studentId);
         }
 
-        $students = $query->withCount([
-            'attendances as present_count' => function ($q) {
-                $q->where('status', 'present');
-            },
-            'attendances as absent_count' => function ($q) {
-                $q->where('status', 'absent');
-            },
-            'activityLogs as task_count'
-        ])->get();
+        $students = $query->with(['attendances', 'activityLogs'])->get();
 
         return [
             'overview' => [
                 'total_required_days' => $totalDays,
-                'days_passed' => $daysPassed,
-                'total_group_presents' => (int) $students->sum('present_count'),
-                'total_group_tasks' => (int) $students->sum('task_count')
+                'days_passed' => count($dates),
+                'start_date' => $startDate->toDateString(),
+                'dates' => $dates,
+                'total_group_presents' => Attendance::where('group_id', $groupId)->where('status', 'present')->count(),
+                'total_group_tasks' => \App\Models\ActivityLog::whereHas('user', function($q) use ($groupId) {
+                    $q->where('group_id', $groupId);
+                })->count(),
             ],
-            'students' => $students->map(function($student) {
+            'students' => $students->map(function($student) use ($dates) {
+                $dailyStatuses = [];
+                // Davomatlarni va loglarni sana boyicha map qilib olamiz (tezroq ishlashi uchun)
+                $attendanceMap = $student->attendances->keyBy('date');
+                $logDates = $student->activityLogs->map(fn($log) => Carbon::parse($log->created_at)->toDateString())->unique()->values()->toArray();
+
+                foreach ($dates as $date) {
+                    $attendance = $attendanceMap->get($date);
+                    $hasTask = in_array($date, $logDates);
+
+                    $status = 'absent';
+                    if ($attendance && $attendance->status === 'present') {
+                        $status = 'present';
+                    }
+
+                    $dailyStatuses[] = [
+                        'date' => $date,
+                        'status' => $status,
+                        'task_status' => $hasTask ? 'completed' : 'pending'
+                    ];
+                }
+
                 return [
                     'id' => $student->id,
                     'name' => $student->name,
-                    'present_count' => $student->present_count,
-                    'absent_count' => $student->absent_count,
-                    'task_count' => $student->task_count,
+                    'email' => $student->email,
+                    'phone' => $student->phone,
+                    'avatar_url' => $student->avatar_url,
+                    'present_count' => $student->attendances->where('status', 'present')->count(),
+                    'absent_count' => $student->attendances->where('status', 'absent')->count(),
+                    'task_count' => $student->activityLogs->count(),
+                    'daily_statuses' => $dailyStatuses
                 ];
             })
         ];

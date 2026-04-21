@@ -22,6 +22,9 @@ Route::prefix('v1')->group(function () {
         Route::post('login', [LoginController::class, 'login']);
     });
 
+    // CSV export: auth guruhidan tashqarida — token controllerde tekshiriladi
+    Route::get('attendance/daily/{groupId}/export', [DailyBoardController::class, 'export']);
+
     // Protected Routes
     Route::middleware(['auth:sanctum'])->group(function () {
 

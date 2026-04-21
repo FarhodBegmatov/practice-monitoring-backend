@@ -22,4 +22,9 @@ class Department extends Model
     {
         return $this->hasMany(Group::class);
     }
+
+    public function students(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(User::class, Group::class, 'department_id', 'group_id');
+    }
 }
