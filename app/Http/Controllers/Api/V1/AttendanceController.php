@@ -131,14 +131,18 @@ class AttendanceController extends Controller
     public function markFaceAttendance(Request $request): JsonResponse
     {
         $request->validate([
-            'student_id' => 'required|exists:users,id',
-            'type' => 'required|in:arrival,departure'
+            'student_id' => 'nullable|exists:users,id',
+            'type' => 'required|in:arrival,departure',
+            'descriptor' => 'nullable|array'
         ]);
 
         try {
+            $studentId = $request->student_id ?? auth()->id();
+            
             $attendance = $this->attendanceService->markFaceAttendanceWithEvent(
-                (int) $request->student_id, 
-                $request->type
+                (int) $studentId, 
+                $request->type,
+                $request->descriptor
             );
 
             return response()->json([

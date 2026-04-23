@@ -12,9 +12,30 @@ use Exception;
 
 class AttendanceService
 {
+    protected const FACE_THRESHOLD = 0.6; // Euclidean distance threshold
+
     public function __construct(
         protected AttendanceRepositoryInterface $attendanceRepository
     ) {
+    }
+
+    /**
+     * Ikki yuz descriptorini solishtirish (Euclidean distance)
+     */
+    public function compareFaceDescriptors(array $descriptor1, array $descriptor2): bool
+    {
+        if (count($descriptor1) !== count($descriptor2)) {
+            return false;
+        }
+
+        $sum = 0;
+        for ($i = 0; $i < count($descriptor1); $i++) {
+            $sum += pow($descriptor1[$i] - $descriptor2[$i], 2);
+        }
+
+        $distance = sqrt($sum);
+        
+        return $distance <= self::FACE_THRESHOLD;
     }
 
     /**
@@ -159,9 +180,22 @@ class AttendanceService
     /**
      * Yuz orqali davomatni belgilash
      */
-    public function markFaceAttendance(int $studentId, string $type): Attendance
+    public function markFaceAttendance(int $studentId, string $type, ?array $capturedDescriptor = null): Attendance
     {
         $student = User::with('group')->findOrFail($studentId);
+
+        // Haqiqiy yuzni aniqlash
+        if ($capturedDescriptor) {
+            $storedDescriptor = $student->face_descriptor ? json_decode($student->face_descriptor, true) : null;
+            
+            if (!$storedDescriptor) {
+                throw new Exception("Sizning yuzingiz hali admin tomonidan ro'yxatdan o'tkazilmagan.", 403);
+            }
+
+            if (!$this->compareFaceDescriptors($capturedDescriptor, $storedDescriptor)) {
+                throw new Exception("Yuz mos kelmadi. Iltimos qaytadan urinib ko'ring.", 422);
+            }
+        }
         $group = $student->group;
         $today = Carbon::today()->toDateString();
         $now = Carbon::now();
@@ -353,9 +387,9 @@ class AttendanceService
     /**
      * Face ID orqali davomatni belgilash (broadcasting bilan)
      */
-    public function markFaceAttendanceWithEvent(int $studentId, string $type): Attendance
+    public function markFaceAttendanceWithEvent(int $studentId, string $type, ?array $descriptor = null): Attendance
     {
-        $attendance = $this->markFaceAttendance($studentId, $type);
+        $attendance = $this->markFaceAttendance($studentId, $type, $descriptor);
         
         // Real-time hodisani ishga tushiramiz
         event(new \App\Events\StudentCheckedIn($attendance));

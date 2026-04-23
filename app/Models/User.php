@@ -50,6 +50,7 @@ class User extends Authenticatable
         'device_id',
         'face_descriptor',
         'avatar',
+        'expo_push_token',
     ];
 
 
@@ -93,11 +94,6 @@ class User extends Authenticatable
     public function group()
     {
         return $this->belongsTo(Group::class);
-    }
-
-    public function attendances()
-    {
-        return $this->hasMany(Attendance::class, 'student_id');
     }
 
     public function activityLogs()

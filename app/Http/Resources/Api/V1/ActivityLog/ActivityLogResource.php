@@ -17,7 +17,8 @@ class ActivityLogResource extends JsonResource
             'id' => $this->id,
             'attendance_id' => $this->attendance_id,
             'description' => $this->description,
-            'file_url' => $this->image_path ? Storage::url($this->image_path) : null,
+            'image_url' => $this->image_path ? Storage::url($this->image_path) : null,
+            'document_url' => $this->file_path ? Storage::url($this->file_path) : null,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
         ];
     }

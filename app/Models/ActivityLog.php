@@ -15,6 +15,7 @@ class ActivityLog extends Model
         'attendance_id',
         'description',
         'image_path',
+        'file_path',
     ];
 
     // Kelgusida User bilan bog'lanish uchun (Opsional)

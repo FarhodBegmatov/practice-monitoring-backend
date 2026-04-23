@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\SuperAdmin\OrganizationController;
 use App\Http\Controllers\Api\V1\Admin\StructureController;
 use App\Http\Controllers\Api\V1\Auditor\StatisticsController;
 use App\Http\Controllers\Api\V1\SuperAdmin\StatisticsController as SuperAdminStats;
+use App\Http\Controllers\Api\V1\NotificationController;
 
 Route::prefix('v1')->group(function () {
 
@@ -139,6 +140,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/image', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'updateImage']);
             Route::put('/password', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'updatePassword']);
             Route::get('/statistics', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'statistics']);
+            Route::post('/push-token', [NotificationController::class, 'updateToken']);
         });
 
         Route::post('auth/logout', [LoginController::class, 'logout']);
