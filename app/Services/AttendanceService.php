@@ -184,25 +184,28 @@ class AttendanceService
     {
         $student = User::with('group')->findOrFail($studentId);
 
-        // Haqiqiy yuzni aniqlash
-        if ($capturedDescriptor) {
-            $storedDescriptor = $student->face_descriptor ? json_decode($student->face_descriptor, true) : null;
-            
-            if (!$storedDescriptor) {
-                throw new Exception("Sizning yuzingiz hali admin tomonidan ro'yxatdan o'tkazilmagan.", 403);
-            }
-
-            if (!$this->compareFaceDescriptors($capturedDescriptor, $storedDescriptor)) {
-                throw new Exception("Yuz mos kelmadi. Iltimos qaytadan urinib ko'ring.", 422);
-            }
+        // Haqiqiy yuzni aniqlash (MANDATORY)
+        if (!$capturedDescriptor) {
+            throw new Exception("Biometrik yuz ma'lumotlari topilmadi. Iltimos, yuzingizni kameraga to'g'ri tuting.", 422);
         }
+
+        $storedDescriptor = $student->face_descriptor ? json_decode($student->face_descriptor, true) : null;
+        
+        if (!$storedDescriptor) {
+            throw new Exception("Sizning yuzingiz hali admin tomonidan ro'yxatdan o'tkazilmagan.", 403);
+        }
+
+        if (!$this->compareFaceDescriptors($capturedDescriptor, $storedDescriptor)) {
+            throw new Exception("Yuz mos kelmadi. Iltimos qaytadan urinib ko'ring.", 422);
+        }
+
         $group = $student->group;
         $today = Carbon::today()->toDateString();
         $now = Carbon::now();
 
         // Bugun uchun davomat bor-yo'qligini tekshiramiz
         $attendance = Attendance::where('student_id', $studentId)
-            ->where('date', $today)
+            ->whereDate('date', $today)
             ->first();
 
         return DB::transaction(function () use ($student, $group, $today, $now, $type, $attendance) {
@@ -272,7 +275,7 @@ class AttendanceService
         }
 
         $students = $query->with(['attendances' => function ($q) use ($date) {
-                $q->where('date', $date);
+                $q->whereDate('date', $date);
             }, 'activityLogs' => function ($q) use ($date) {
                 $q->whereDate('created_at', $date);
             }])
@@ -286,8 +289,8 @@ class AttendanceService
             return [
                 'id' => $student->id,
                 'name' => $student->name,
-                'check_in' => $attendance?->check_in,
-                'check_out' => $attendance?->check_out,
+                'check_in' => $attendance && $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : null,
+                'check_out' => $attendance && $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : null,
                 'status' => $attendance?->status ?? 'absent',
                 'task_status' => $hasTask ? 'completed' : 'pending',
                 'activity_logs' => $student->activityLogs->map(function($log) {
@@ -307,8 +310,8 @@ class AttendanceService
     public function getOverallStats(int $groupId, ?int $studentId = null)
     {
         $group = \App\Models\Group::find($groupId);
-        $totalDays = $group ? $group->total_days : 30;
-        $startDate = $group->start_date ? Carbon::parse($group->start_date) : null;
+        $totalDays = $group?->total_days ?? 30;
+        $startDate = ($group && $group->start_date) ? Carbon::parse($group->start_date) : null;
         
         // Agar guruhda start_date bo'lmasa, birinchi davomat sanasini olamiz
         if (!$startDate) {

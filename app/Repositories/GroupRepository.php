@@ -11,13 +11,27 @@ class GroupRepository implements GroupRepositoryInterface
     public function getAllByOrganization(int $orgId): Collection
     {
         $query = Group::where('organization_id', $orgId)
-            ->with('supervisor:id,name');
+            ->with('supervisor:id,name')
+            ->withCount('students');
 
         if (auth()->check() && auth()->user()->role === 'supervisor') {
             $query->where('supervisor_id', auth()->id());
         }
 
-        return $query->get();
+        $groups = $query->get();
+        $today = now()->toDateString();
+
+        foreach ($groups as $group) {
+            $presentToday = \App\Models\Attendance::where('date', $today)
+                ->where('group_id', $group->id)
+                ->count();
+            
+            $group->attendance_percentage = $group->students_count > 0 
+                ? round(($presentToday / $group->students_count) * 100, 1) 
+                : 0;
+        }
+
+        return $groups;
     }
 
     public function findByIdAndOrg(int $id, int $orgId): Group

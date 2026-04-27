@@ -29,7 +29,7 @@ class AuthService
 
         return [
             'token' => $token,
-            'user' => $user->load('organization'),
+            'user' => $user->load(['organization', 'group']),
         ];
     }
 

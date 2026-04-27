@@ -36,6 +36,21 @@ class ActivityLogController extends Controller
     }
 
     /**
+     * Bugun hisobot topshirilganligini tekshirish
+     */
+    public function todayCheck(): JsonResponse
+    {
+        $hasLog = \App\Models\ActivityLog::where('user_id', auth()->id())
+            ->whereDate('created_at', now()->toDateString())
+            ->exists();
+
+        return response()->json([
+            'status' => true,
+            'has_log' => $hasLog
+        ]);
+    }
+
+    /**
      * Talabaning kunlik hisobotini (rasm/fayl bilan) saqlash
      */
     public function store(StoreActivityLogRequest $request): JsonResponse

@@ -39,6 +39,10 @@ class DailyBoardController extends Controller
                 ]
             ]);
         } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error("DailyBoard error: " . $e->getMessage(), [
+                'groupId' => $groupId,
+                'trace' => $e->getTraceAsString()
+            ]);
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage()
@@ -78,14 +82,13 @@ class DailyBoardController extends Controller
 
             // CSV tarkibini shakllantirish
             $bom = "\xEF\xBB\xBF"; // UTF-8 BOM for Excel
-            $sep = "sep=;\r\n";     // Ajratuvchi belgini Excel'ga ko'rsatish
             $rows = '';
             $header = '';
             $fileName = 'statistika_' . $date . '.csv';
 
             if ($type === 'summary') {
                 // Admin/Auditor/Superadmin uchun fakul'tetlar yoki kafedralar ro'yxati (Hierarchy summary)
-                $header = "Nomi;Talabalar Soni;Davomat Foizi\r\n";
+                $header = "Nomi,Talabalar Soni,Davomat Foizi\r\n";
                 
                 if ($groupId === 0) {
                     $stats = \App\Models\Faculty::where('organization_id', $orgId)
@@ -111,7 +114,7 @@ class DailyBoardController extends Controller
 
                 foreach ($stats as $item) {
                     $pct = $item->students_count > 0 ? min(100, round(($item->present_count / $item->students_count) * 100)) : 0;
-                    $rows .= implode(';', [
+                    $rows .= implode(',', [
                         '"' . str_replace('"', '""', $item->name) . '"',
                         $item->students_count,
                         $pct . '%',
@@ -124,8 +127,8 @@ class DailyBoardController extends Controller
 
                 if ($type === 'overall') {
                     $dates = $overallStats['overview']['dates'] ?? [];
-                    $dateHeaders = implode(';', array_map(fn($d) => date('d.m', strtotime($d)), $dates));
-                    $header = "ID;Talaba;Telefon;Jami;" . $dateHeaders . "\r\n";
+                    $dateHeaders = implode(',', array_map(fn($d) => date('d.m', strtotime($d)), $dates));
+                    $header = "ID,Talaba,Telefon,Jami," . $dateHeaders . "\r\n";
                     
                     foreach ($overallStats['students'] ?? [] as $student) {
                         $dailyRow = [];
@@ -137,21 +140,21 @@ class DailyBoardController extends Controller
                             }
                         }
 
-                        $rows .= implode(';', [
+                        $rows .= implode(',', [
                             $student['id'],
                             '"' . str_replace('"', '""', $student['name']) . '"',
                             $student['phone'] ?? '-',
                             '="' . $student['present_count'] . '/' . ($overallStats['overview']['total_required_days'] ?? '?') . '"',
-                            implode(';', $dailyRow)
+                            implode(',', $dailyRow)
                         ]) . "\r\n";
                     }
                     $fileName = 'umumiy_statistika_' . $groupId . '_' . $date . '.csv';
                 } else {
-                    $header = "ID;Talaba;Keldi Vaqti;Ketdi Vaqti;Topshiriq;Holat\r\n";
+                    $header = "ID,Talaba,Keldi Vaqti,Ketdi Vaqti,Topshiriq,Holat\r\n";
                     foreach ($data as $student) {
                         $checkIn = $student['check_in'] ? \Carbon\Carbon::parse($student['check_in'])->format('H:i') : 'Kelmadi';
                         $checkOut = $student['check_out'] ? \Carbon\Carbon::parse($student['check_out'])->format('H:i') : '-';
-                        $rows .= implode(';', [
+                        $rows .= implode(',', [
                             $student['id'],
                             '"' . str_replace('"', '""', $student['name']) . '"',
                             $checkIn,
@@ -164,7 +167,7 @@ class DailyBoardController extends Controller
                 }
             }
 
-            $csvContent = $bom . $sep . $header . $rows;
+            $csvContent = $bom . $header . $rows;
 
             return response($csvContent, 200, [
                 'Content-Type'        => 'text/csv; charset=UTF-8',

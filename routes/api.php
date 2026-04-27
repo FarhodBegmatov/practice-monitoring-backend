@@ -127,6 +127,11 @@ Route::prefix('v1')->group(function () {
                 ->middleware('check.role:student');
         });
 
+        // Student specific actions
+        Route::prefix('student')->group(function () {
+            Route::get('activity-logs/today-check', [ActivityLogController::class, 'todayCheck']);
+        });
+
         // Auth Actions
         Route::get('auth/me', function (Request $request) {
             return response()->json([

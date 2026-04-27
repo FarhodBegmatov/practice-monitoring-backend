@@ -20,6 +20,12 @@ class Attendance extends Model
         'distance'
     ];
 
+    protected $casts = [
+        'date' => 'date',
+        'check_in' => 'string',
+        'check_out' => 'string',
+    ];
+
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');

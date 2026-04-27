@@ -36,6 +36,8 @@ class GroupResource extends JsonResource
                 'radius' => (int) $this->radius,
             ],
             'total_days' => (int) $this->total_days,
+            'students_count' => (int) ($this->students_count ?? 0),
+            'attendance_percentage' => (float) ($this->attendance_percentage ?? 0),
             'created_date' => $this->created_at->format('d.m.Y H:i'),
         ];
     }

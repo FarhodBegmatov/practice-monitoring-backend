@@ -67,7 +67,7 @@ class AttendanceController extends Controller
     public function todayAttendance(): JsonResponse
     {
         $attendance = \App\Models\Attendance::where('student_id', Auth::id())
-            ->where('date', now()->toDateString())
+            ->whereDate('date', now()->toDateString())
             ->first();
 
         return response()->json([
@@ -138,12 +138,9 @@ class AttendanceController extends Controller
 
         try {
             $studentId = $request->student_id ?? auth()->id();
-            
-            $attendance = $this->attendanceService->markFaceAttendanceWithEvent(
-                (int) $studentId, 
-                $request->type,
-                $request->descriptor
-            );
+            $descriptor = $request->descriptor;
+
+            $attendance = $this->attendanceService->markFaceAttendance((int) $studentId, $request->type, $descriptor);
 
             return response()->json([
                 'status' => true,
