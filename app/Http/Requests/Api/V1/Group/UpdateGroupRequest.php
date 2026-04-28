@@ -36,6 +36,10 @@ class UpdateGroupRequest extends FormRequest
             'lng' => 'sometimes|required|numeric|between:-180,180',
             'radius' => 'sometimes|required|integer|min:10|max:1000',
             'total_days' => 'sometimes|required|integer|min:1|max:365',
+            'start_date' => 'sometimes|required|date',
+            'end_date' => 'sometimes|required|date|after_or_equal:start_date',
+            'start_time' => 'sometimes|nullable|date_format:H:i',
+            'end_time' => 'sometimes|nullable|date_format:H:i',
         ];
     }
 }

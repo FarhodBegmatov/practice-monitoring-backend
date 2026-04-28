@@ -9,6 +9,32 @@ use Illuminate\Http\JsonResponse;
 class NotificationController extends Controller
 {
     /**
+     * List user's notifications.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $notifications = $request->user()->notifications()->paginate(20);
+
+        return response()->json([
+            'status' => true,
+            'data' => $notifications,
+        ]);
+    }
+
+    /**
+     * Mark all notifications as read.
+     */
+    public function markAsRead(Request $request): JsonResponse
+    {
+        $request->user()->unreadNotifications->markAsRead();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Notifications marked as read',
+        ]);
+    }
+
+    /**
      * Update the user's expo push token.
      */
     public function updateToken(Request $request): JsonResponse

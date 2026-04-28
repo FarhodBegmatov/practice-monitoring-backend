@@ -68,6 +68,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'face_descriptor' => 'array',
     ];
 
     /**
@@ -80,7 +81,15 @@ class User extends Authenticatable
      */
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->avatar ? \Illuminate\Support\Facades\Storage::url($this->avatar) : null;
+        if (!$this->avatar) return null;
+        
+        $url = \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+        
+        if (!str_starts_with($url, 'http')) {
+            return rtrim(config('app.url'), '/') . (str_starts_with($url, '/') ? '' : '/') . $url;
+        }
+
+        return $url;
     }
 
     /**

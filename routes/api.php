@@ -104,6 +104,7 @@ Route::prefix('v1')->group(function () {
                 Route::get('statistics/{groupId}', [AttendanceController::class, 'statistics']);
             });
             Route::get('attendance/daily/{groupId}', [DailyBoardController::class, 'index']);
+            Route::post('biometrics/register', [AttendanceController::class, 'registerBiometrics']);
         });
 
         // Barcha rollar (admin, supervisor, student) uchun ruxsat berilgan davomat va monitoring amallari
@@ -146,6 +147,11 @@ Route::prefix('v1')->group(function () {
             Route::put('/password', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'updatePassword']);
             Route::get('/statistics', [\App\Http\Controllers\Api\V1\Auth\ProfileController::class, 'statistics']);
             Route::post('/push-token', [NotificationController::class, 'updateToken']);
+        });
+
+        Route::prefix('notifications')->group(function () {
+            Route::get('/list', [NotificationController::class, 'index']);
+            Route::post('/read-all', [NotificationController::class, 'markAsRead']);
         });
 
         Route::post('auth/logout', [LoginController::class, 'logout']);

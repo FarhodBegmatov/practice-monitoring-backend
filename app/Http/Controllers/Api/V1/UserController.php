@@ -28,9 +28,13 @@ class UserController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $user = Auth::user();
+        $supervisorId = $user->role === 'supervisor' ? $user->id : null;
+
         $users = $this->userService->getOrganizationUsers(
-            Auth::user()->organization_id,
-            $request->query('role')
+            $user->organization_id,
+            $request->query('role'),
+            $supervisorId
         );
 
         return $this->successResponse(new UserCollection($users));

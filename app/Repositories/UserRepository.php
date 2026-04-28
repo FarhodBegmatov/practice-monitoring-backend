@@ -8,10 +8,15 @@ use Illuminate\Database\Eloquent\Collection;
 
 class UserRepository implements UserRepositoryInterface
 {
-    public function getAllByOrganization(int $orgId, ?string $role): Collection
+    public function getAllByOrganization(int $orgId, ?string $role, ?int $supervisorId = null): Collection
     {
         return User::where('organization_id', $orgId)
             ->when($role, fn($q) => $q->where('role', $role))
+            ->when($supervisorId && $role === 'student', function($q) use ($supervisorId) {
+                $q->whereHas('group', function($q) use ($supervisorId) {
+                    $q->where('supervisor_id', $supervisorId);
+                });
+            })
             ->get();
     }
 

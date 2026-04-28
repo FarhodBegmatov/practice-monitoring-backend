@@ -14,9 +14,9 @@ class GroupService
     ) {
     }
 
-    public function getOrganizationGroups(int $orgId)
+    public function getOrganizationGroups(int $orgId, ?int $supervisorId = null)
     {
-        return $this->groupRepository->getAllByOrganization($orgId);
+        return $this->groupRepository->getAllByOrganization($orgId, $supervisorId);
     }
 
     public function createGroup(array $data, int $orgId): Group

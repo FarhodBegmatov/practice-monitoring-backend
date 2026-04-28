@@ -8,14 +8,14 @@ use Illuminate\Database\Eloquent\Collection;
 
 class GroupRepository implements GroupRepositoryInterface
 {
-    public function getAllByOrganization(int $orgId): Collection
+    public function getAllByOrganization(int $orgId, ?int $supervisorId = null): Collection
     {
         $query = Group::where('organization_id', $orgId)
             ->with('supervisor:id,name')
             ->withCount('students');
 
-        if (auth()->check() && auth()->user()->role === 'supervisor') {
-            $query->where('supervisor_id', auth()->id());
+        if ($supervisorId) {
+            $query->where('supervisor_id', $supervisorId);
         }
 
         $groups = $query->get();

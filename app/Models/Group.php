@@ -21,6 +21,9 @@ class Group extends Model
         'radius',
         'total_days',
         'start_date',
+        'end_date',
+        'start_time',
+        'end_time',
     ];
 
     /**

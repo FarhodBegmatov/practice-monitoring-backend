@@ -43,6 +43,10 @@ class StoreGroupRequest extends FormRequest
             'lng' => 'required|numeric|between:-180,180',
             'radius' => 'nullable|integer|min:10|max:1000',
             'total_days' => 'required|integer|min:1|max:365',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i',
         ];
     }
 

@@ -20,6 +20,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:20',
         ]);
 
         $user->update($validated);
@@ -75,7 +76,7 @@ class ProfileController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Profil rasmi yangilandi',
-            'avatar_url' => \Illuminate\Support\Facades\Storage::url($user->avatar)
+            'avatar_url' => $user->avatar_url
         ]);
     }
 

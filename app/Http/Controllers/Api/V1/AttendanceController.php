@@ -151,4 +151,28 @@ class AttendanceController extends Controller
             return $this->errorResponse($e);
         }
     }
+
+    /**
+     * Biometrik ma'lumotlarni ro'yxatdan o'tkazish
+     */
+    public function registerBiometrics(Request $request): JsonResponse
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'descriptor' => 'required|array'
+        ]);
+
+        try {
+            $user = \App\Models\User::findOrFail($request->user_id);
+            $user->face_descriptor = $request->descriptor;
+            $user->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Biometrika muvaffaqiyatli saqlandi'
+            ]);
+        } catch (Exception $e) {
+            return $this->errorResponse($e);
+        }
+    }
 }

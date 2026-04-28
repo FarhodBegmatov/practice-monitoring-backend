@@ -34,8 +34,12 @@ class GroupController extends Controller
      */
     public function index(): JsonResponse
     {
+        $user = Auth::user();
+        $supervisorId = $user->role === 'supervisor' ? $user->id : null;
+
         $groups = $this->groupService->getOrganizationGroups(
-            Auth::user()->organization_id
+            $user->organization_id,
+            $supervisorId
         );
 
         return $this->successResponse(new GroupCollection($groups));
