@@ -22,8 +22,9 @@ class GroupRepository implements GroupRepositoryInterface
         $today = now()->toDateString();
 
         foreach ($groups as $group) {
-            $presentToday = \App\Models\Attendance::where('date', $today)
+            $presentToday = \App\Models\Attendance::whereDate('date', $today)
                 ->where('group_id', $group->id)
+                ->where('status', 'present')
                 ->count();
             
             $group->attendance_percentage = $group->students_count > 0 

@@ -289,6 +289,7 @@ class AttendanceService
             return [
                 'id' => $student->id,
                 'name' => $student->name,
+                'phone' => $student->phone,
                 'check_in' => $attendance && $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : null,
                 'check_out' => $attendance && $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : null,
                 'status' => $attendance?->status ?? 'absent',
