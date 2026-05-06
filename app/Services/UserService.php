@@ -14,9 +14,9 @@ class UserService
     ) {
     }
 
-    public function getOrganizationUsers(int $orgId, ?string $role, ?int $supervisorId = null)
+    public function getOrganizationUsers(int $orgId, ?string $role, ?int $supervisorId = null, ?int $departmentId = null)
     {
-        return $this->userRepository->getAllByOrganization($orgId, $role, $supervisorId);
+        return $this->userRepository->getAllByOrganization($orgId, $role, $supervisorId, $departmentId);
     }
 
     public function createUser(array $data, int $orgId): User

@@ -34,7 +34,8 @@ class UserController extends Controller
         $users = $this->userService->getOrganizationUsers(
             $user->organization_id,
             $request->query('role'),
-            $supervisorId
+            $supervisorId,
+            $request->query('department_id')
         );
 
         return $this->successResponse(new UserCollection($users));

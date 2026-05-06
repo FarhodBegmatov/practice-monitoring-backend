@@ -26,9 +26,17 @@ class StatisticsController extends Controller
         $departmentsCount = Department::whereHas('faculty', function($q) use ($orgId) {
             $q->where('organization_id', $orgId);
         })->count();
+
+        $groupsCount = Group::whereHas('department.faculty', function($q) use ($orgId) {
+            $q->where('organization_id', $orgId);
+        })->count();
         
         $studentsCount = User::where('organization_id', $orgId)
             ->where('role', 'student')
+            ->count();
+
+        $supervisorsCount = User::where('organization_id', $orgId)
+            ->where('role', 'supervisor')
             ->count();
             
         $presentToday = Attendance::where('date', $today)
@@ -43,11 +51,17 @@ class StatisticsController extends Controller
         return response()->json([
             'status' => true,
             'data' => [
-                'faculties_count' => $facultiesCount,
-                'departments_count' => $departmentsCount,
-                'students_count' => $studentsCount,
-                'present_today_count' => $presentToday,
-                'attendance_percentage' => $attendancePercentage
+                'totals' => [
+                    'faculties' => $facultiesCount,
+                    'departments' => $departmentsCount,
+                    'groups' => $groupsCount,
+                    'students' => $studentsCount,
+                    'supervisors' => $supervisorsCount,
+                ],
+                'attendance' => [
+                    'today_present' => $presentToday,
+                    'today_percentage' => $attendancePercentage
+                ]
             ]
         ]);
     }

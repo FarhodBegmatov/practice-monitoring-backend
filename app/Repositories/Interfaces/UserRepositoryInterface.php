@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface UserRepositoryInterface
 {
-    public function getAllByOrganization(int $orgId, ?string $role, ?int $supervisorId = null): Collection;
+    public function getAllByOrganization(int $orgId, ?string $role, ?int $supervisorId = null, ?int $departmentId = null): Collection;
     public function findByIdAndOrg(int $id, int $orgId): User;
     public function create(array $data): User;
     public function update(User $user, array $data): bool;

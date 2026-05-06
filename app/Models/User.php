@@ -105,6 +105,14 @@ class User extends Authenticatable
         return $this->belongsTo(Group::class);
     }
 
+    /**
+     * Supervisor tomonidan boshqariladigan guruhlar
+     */
+    public function supervisedGroups()
+    {
+        return $this->hasMany(Group::class, 'supervisor_id');
+    }
+
     public function activityLogs()
     {
         return $this->hasMany(ActivityLog::class);

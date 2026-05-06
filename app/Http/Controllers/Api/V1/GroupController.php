@@ -32,10 +32,13 @@ class GroupController extends Controller
     /**
      * Tashkilotga tegishli barcha guruhlar
      */
-    public function index(): JsonResponse
+    public function index(\Illuminate\Http\Request $request): JsonResponse
     {
         $user = Auth::user();
-        $supervisorId = $user->role === 'supervisor' ? $user->id : null;
+        $supervisorId = $user->role === 'supervisor' ? $user->id : $request->query('supervisor_id');
+        
+        // Ensure supervisorId is an integer if provided
+        $supervisorId = $supervisorId ? (int)$supervisorId : null;
 
         $groups = $this->groupService->getOrganizationGroups(
             $user->organization_id,
