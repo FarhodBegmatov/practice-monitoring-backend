@@ -50,7 +50,6 @@ Route::prefix('v1')->group(function () {
             'prefix' => 'org-admin',
             'middleware' => ['check.role:admin']
         ], function () {
-            Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
             Route::post('structure/faculties', [StructureController::class, 'storeFaculty']);
             Route::put('structure/faculties/{id}', [StructureController::class, 'updateFaculty']);
             Route::delete('structure/faculties/{id}', [StructureController::class, 'destroyFaculty']);
@@ -65,6 +64,7 @@ Route::prefix('v1')->group(function () {
             'prefix' => 'org-admin',
             'middleware' => ['check.role:admin,auditor']
         ], function () {
+            Route::get('structure/faculties', [StructureController::class, 'getFaculties']);
             Route::get('users', [UserController::class, 'index']); // Auditor ham xodimlar ro'yxatini ko'rishi kerak
             Route::get('statistics/overview', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'overview']);
             Route::get('statistics/faculties', [\App\Http\Controllers\Api\V1\Admin\StatisticsController::class, 'faculties']);
